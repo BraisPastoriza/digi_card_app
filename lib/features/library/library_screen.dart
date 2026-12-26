@@ -12,6 +12,7 @@ import '../../data/db/daos/release_dao.dart';
 import '../../domain/models/card_enums.dart';
 import '../../domain/models/card_release.dart';
 import '../../shared/widgets/common.dart';
+import '../../shared/widgets/game_mode_switcher.dart';
 import '../deckbuilder/restriction_notice.dart';
 import '../update/app_update_banner.dart';
 import '../update/app_update_providers.dart';
@@ -77,7 +78,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
               // thing that makes people give up on searching.
               floating: true,
               snap: true,
-              title: Text(context.l10n.libraryTitle),
+              title: GameModeTitle(context.l10n.libraryTitle),
               actions: [
                 IconButton(
                   onPressed: () => context.pushOnce('/library/banlist'),

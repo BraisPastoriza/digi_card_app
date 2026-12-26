@@ -197,6 +197,24 @@ curl -o en.json <the download link from that response>
 dart run tool/inspect_bulk.dart en.json
 ```
 
+### Two games: the tabletop game and Digimon Alysion
+
+The app holds two games side by side, switched from the game name under the
+Library and Decks titles. Each is its own instance: its own SQLite file
+(`digicard`, `digicard_alysion`), so its own expansions, cards, restrictions,
+decks and staple lists, and its own card data under the same base URL
+(`alysion/` for Alysion). Switching closes one database and opens the other;
+everything that reads cards or decks hangs off that one provider and is
+rebuilt with it, so a deck can never meet the other game's cards. See
+`GameMode`.
+
+Alysion's data is built from the tabletop data by
+`tool/card_data/build_alysion.py`, configured by `tool/card_data/alysion.json`:
+the tabletop releases in its pool (BT-1 to BT-5, ST-1 to ST-8) are copied as
+they are, Alysion's own decks (BD, SD and ED numbers) are found on
+digimoncard.io by number and become a release each, and only the limits the
+config lists apply. It has no preview sets.
+
 ### Publishing the card data
 
 `tool/card_data/build_static.py` turns a local build of the Heroicc API into
@@ -215,7 +233,13 @@ new sets added:
    python3 -I tool/card_data/build_static.py      --images <clone>/db/resources/images      --base https://braispastoriza.github.io/digicard-data --out site
    ```
 
-4. Publish `site` as the single commit of the data repository's `gh-pages`
+4. Add Alysion's data to the same folder:
+
+   ```bash
+   python3 -I tool/card_data/build_alysion.py --tabletop site --out site      --base https://braispastoriza.github.io/digicard-data
+   ```
+
+5. Publish `site` as the single commit of the data repository's `gh-pages`
    branch.
 
 A database built from scratch lacks printings Bandai's site no longer lists,

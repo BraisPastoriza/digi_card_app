@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/game_mode.dart';
 import '../../core/providers.dart';
 import 'library_providers.dart';
 
@@ -69,21 +70,27 @@ class PreviewRefreshNotifier extends Notifier<PreviewRefreshState> {
   static const _latestBulkKey = 'latest_bulk_id';
   static const _dismissedBulkKey = 'dismissed_bulk_id';
 
+  /// The keys above, for the game being shown: each game remembers its own
+  /// last check and its own offered dump.
+  String _key(String base) => ref.read(gameModeProvider).storageKey(base);
+
   @override
   PreviewRefreshState build() {
+    // Rebuilt, and restored from the other game's keys, when the game changes.
+    ref.watch(gameModeProvider);
     unawaited(_restore());
     return const PreviewRefreshState();
   }
 
   Future<void> _restore() async {
     final prefs = await SharedPreferences.getInstance();
-    final stored = prefs.getInt(_storageKey);
+    final stored = prefs.getInt(_key(_storageKey));
     state = state.copyWith(
       lastRefreshedAt: stored == null
           ? null
           : DateTime.fromMillisecondsSinceEpoch(stored),
-      latestBulkId: prefs.getString(_latestBulkKey),
-      dismissedBulkId: prefs.getString(_dismissedBulkKey),
+      latestBulkId: prefs.getString(_key(_latestBulkKey)),
+      dismissedBulkId: prefs.getString(_key(_dismissedBulkKey)),
     );
   }
 
@@ -104,7 +111,7 @@ class PreviewRefreshNotifier extends Notifier<PreviewRefreshState> {
       if (releaseId == null) {
         final now = DateTime.now();
         await (await SharedPreferences.getInstance()).setInt(
-          _storageKey,
+          _key(_storageKey),
           now.millisecondsSinceEpoch,
         );
         state = state.copyWith(lastRefreshedAt: now);
@@ -123,7 +130,7 @@ class PreviewRefreshNotifier extends Notifier<PreviewRefreshState> {
     final latest = await ref.read(cardSyncServiceProvider).latestBulkId();
     if (latest == null) return;
     await (await SharedPreferences.getInstance()).setString(
-      _latestBulkKey,
+      _key(_latestBulkKey),
       latest,
     );
     state = state.copyWith(latestBulkId: latest);
@@ -135,7 +142,7 @@ class PreviewRefreshNotifier extends Notifier<PreviewRefreshState> {
     if (latest == null) return;
     state = state.copyWith(dismissedBulkId: latest);
     await (await SharedPreferences.getInstance()).setString(
-      _dismissedBulkKey,
+      _key(_dismissedBulkKey),
       latest,
     );
   }

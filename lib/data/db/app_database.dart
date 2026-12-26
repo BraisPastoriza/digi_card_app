@@ -36,10 +36,17 @@ const cardSearchTable = 'card_search';
   daos: [CardDao, ReleaseDao, DeckDao, StapleDao],
 )
 class AppDatabase extends _$AppDatabase {
-  AppDatabase() : super(_openConnection());
+  /// [name] is the database file: one per game, see `GameMode`.
+  /// [seedDefaultStaples] fills in the starter staple lists on creation; they
+  /// are made of tabletop cards, so only the tabletop game's database wants
+  /// them.
+  AppDatabase({String name = 'digicard', this.seedDefaultStaples = true})
+    : super(_openConnection(name));
 
   /// Used by tests to run against an in-memory database.
-  AppDatabase.forTesting(super.executor);
+  AppDatabase.forTesting(super.executor, {this.seedDefaultStaples = true});
+
+  final bool seedDefaultStaples;
 
   @override
   int get schemaVersion => 13;
@@ -50,7 +57,7 @@ class AppDatabase extends _$AppDatabase {
       await m.createAll();
       await _createSearchIndex();
       await _createIndexes();
-      await stapleDao.seed(defaultStapleLists);
+      if (seedDefaultStaples) await stapleDao.seed(defaultStapleLists);
     },
     // The card tables are a cache of the published card list, so when they
     // really are unusable an upgrade throws them away and re-syncs rather than
@@ -79,7 +86,7 @@ class AppDatabase extends _$AppDatabase {
       if (from < 11) {
         await m.createTable(stapleLists);
         await m.createTable(stapleEntries);
-        await stapleDao.seed(defaultStapleLists);
+        if (seedDefaultStaples) await stapleDao.seed(defaultStapleLists);
       }
       if (from < 12) await m.addColumn(syncState, syncState.derivedVersion);
       if (from < 13) await m.createTable(restrictionChanges);
@@ -179,5 +186,6 @@ class AppDatabase extends _$AppDatabase {
     }
   }
 
-  static QueryExecutor _openConnection() => driftDatabase(name: 'digicard');
+  static QueryExecutor _openConnection(String name) =>
+      driftDatabase(name: name);
 }

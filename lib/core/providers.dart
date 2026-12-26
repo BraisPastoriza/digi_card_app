@@ -11,15 +11,24 @@ import '../data/db/daos/release_dao.dart';
 import '../data/db/daos/staple_dao.dart';
 import '../data/sync/card_sync_service.dart';
 import '../domain/models/pair_restrictions.dart';
+import 'game_mode.dart';
 
-/// The single database connection for the app's lifetime.
+/// The database of the game being shown. Switching game closes it and opens
+/// the other game's, and everything that watches it is rebuilt.
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
-  final database = AppDatabase();
+  final mode = ref.watch(gameModeProvider);
+  final database = AppDatabase(
+    name: mode.databaseName,
+    seedDefaultStaples: mode.seedsDefaultStaples,
+  );
   ref.onDispose(database.close);
   return database;
 });
 
-final heroiApiProvider = Provider<HeroiApi>((ref) => HeroiApi());
+/// The card data of the game being shown.
+final heroiApiProvider = Provider<HeroiApi>(
+  (ref) => HeroiApi(root: ref.watch(gameModeProvider).dataPath),
+);
 
 /// Secondary card source, used only for the sets the primary API has not
 /// published yet.
@@ -88,6 +97,7 @@ final cardSyncServiceProvider = Provider<CardSyncService>(
     ref.watch(appDatabaseProvider),
     ref.watch(heroiApiProvider),
     ref.watch(digimonCardIoApiProvider),
+    previewsEnabled: ref.watch(gameModeProvider).hasPreviews,
   ),
 );
 
@@ -96,8 +106,14 @@ final cardSyncServiceProvider = Provider<CardSyncService>(
 /// The router keeps the user on the sync screen until this flips to true, so
 /// no screen ever has to cope with an empty library.
 class LibraryReadyNotifier extends Notifier<bool> {
+  /// False again whenever the game changes: the router sends the user through
+  /// the sync screen, which opens the other game's library straight away if
+  /// it has cards and downloads them if it does not.
   @override
-  bool build() => false;
+  bool build() {
+    ref.watch(gameModeProvider);
+    return false;
+  }
 
   void markReady() => state = true;
 

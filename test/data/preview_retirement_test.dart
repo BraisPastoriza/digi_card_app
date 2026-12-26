@@ -74,6 +74,7 @@ void main() {
   late Directory tmp;
   late AppDatabase db;
   late CardSyncService service;
+  late Dio primaryDio;
 
   /// What the secondary source answers for packs other than EX-13.
   late Map<String, List<Object>> otherPacks;
@@ -96,7 +97,7 @@ void main() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     await db.customStatement('PRAGMA foreign_keys = ON');
 
-    final primary = Dio(BaseOptions(baseUrl: 'https://data.test/'))
+    final primary = primaryDio = Dio(BaseOptions(baseUrl: 'https://data.test/'))
       ..httpClientAdapter = _RoutedAdapter(
         (options) => switch (options.uri.path) {
           '/bulk-data.json' => {
@@ -290,5 +291,34 @@ void main() {
     await service.sync(force: true).drain<void>();
 
     expect((await releases())[newPromosReleaseId], isNull);
+  });
+
+  test('a game without previews never asks the secondary source', () async {
+    var asked = 0;
+    final quiet = CardSyncService(
+      db,
+      HeroiApi(dio: primaryDio),
+      DigimonCardIoApi(
+        dio: Dio()
+          ..httpClientAdapter = _RoutedAdapter((options) {
+            asked++;
+            return <Object>[];
+          }),
+        minInterval: Duration.zero,
+      ),
+      previewsEnabled: false,
+    );
+
+    final progress = await quiet.sync(force: true).toList();
+
+    expect(progress.last.stage, SyncStage.complete);
+    expect(asked, 0);
+    final stored = await releases();
+    expect(stored['ex-13'], isNull);
+    // Nothing to gather, so no empty aggregate groups either.
+    expect(stored[allPromosReleaseId], isNull);
+    expect(stored[allLimitedReleaseId], isNull);
+    expect(await quiet.refreshPreviews(), isEmpty);
+    expect(asked, 0);
   });
 }

@@ -10,6 +10,7 @@ import '../../domain/models/deck.dart';
 import '../../l10n/l10n.dart';
 import '../../shared/widgets/card_thumbnail.dart';
 import '../../shared/widgets/common.dart';
+import '../../shared/widgets/game_mode_switcher.dart';
 import 'backup_actions.dart';
 import 'deck_providers.dart';
 import 'restriction_notice.dart';
@@ -75,7 +76,7 @@ class _DecksScreenState extends ConsumerState<DecksScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(context.l10n.decksTitle),
+        title: GameModeTitle(context.l10n.decksTitle),
         actions: [
           IconButton(
             onPressed: () => context.pushOnce(

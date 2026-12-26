@@ -964,6 +964,12 @@ abstract class AppLocalizations {
   /// **'Resurgence Boosters'**
   String get releaseGroupResurgence;
 
+  /// No description provided for @releaseGroupAlysion.
+  ///
+  /// In en, this message translates to:
+  /// **'Alysion Decks'**
+  String get releaseGroupAlysion;
+
   /// No description provided for @releaseGroupPromo.
   ///
   /// In en, this message translates to:
@@ -2995,6 +3001,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load the banlist'**
   String get banlistError;
+
+  /// No description provided for @gameSwitchTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch game'**
+  String get gameSwitchTooltip;
+
+  /// No description provided for @gameSwitchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Game'**
+  String get gameSwitchTitle;
+
+  /// No description provided for @gameSwitchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Each game has its own expansions, cards, banlist, decks and staple lists. Switching leaves the other game\'s exactly as it was.'**
+  String get gameSwitchSubtitle;
+
+  /// No description provided for @gameClassicDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'The tabletop card game'**
+  String get gameClassicDetail;
+
+  /// No description provided for @gameAlysionDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Its own card pool, decks and restrictions'**
+  String get gameAlysionDetail;
 }
 
 class _AppLocalizationsDelegate

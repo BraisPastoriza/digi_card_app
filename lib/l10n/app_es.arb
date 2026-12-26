@@ -144,6 +144,7 @@
   "releaseGroupAdvanceDeck": "Boosters avanzados",
   "releaseGroupLimited": "Packs de edición limitada",
   "releaseGroupResurgence": "Boosters Resurgence",
+  "releaseGroupAlysion": "Mazos de Alysion",
   "releaseGroupPromo": "Cartas promocionales",
   "releaseGroupOther": "Otros productos",
   "sortCardNumber": "Número de carta",
@@ -479,5 +480,10 @@
   "banlistLatestChange": "Último cambio: {date}",
   "banlistEmptyTitle": "Sin restricciones",
   "banlistEmptyMessage": "La base de datos de cartas no tiene entradas de la lista de restricciones. Actualízala desde la hoja de la base de datos de la biblioteca para traer la lista vigente.",
-  "banlistError": "No se pudo cargar la banlist"
+  "banlistError": "No se pudo cargar la banlist",
+  "gameSwitchTooltip": "Cambiar de juego",
+  "gameSwitchTitle": "Juego",
+  "gameSwitchSubtitle": "Cada juego tiene sus propias expansiones, cartas, banlist, mazos y listas de staples. Al cambiar, lo del otro juego se queda exactamente como estaba.",
+  "gameClassicDetail": "El juego de cartas de mesa",
+  "gameAlysionDetail": "Su propio pool de cartas, mazos y restricciones"
 }

@@ -67,7 +67,9 @@ class ReleaseDetail {
 /// Every request still carries a User-Agent naming the app, its version and
 /// its repository. See [AppInfo].
 class HeroiApi {
-  HeroiApi({Dio? dio})
+  /// [root] is the game's folder under the base URL (see `GameMode`): empty
+  /// for the tabletop game, `alysion/` for Alysion.
+  HeroiApi({Dio? dio, this.root = ''})
     : _dio =
           dio ??
           Dio(
@@ -101,9 +103,12 @@ class HeroiApi {
 
   final Dio _dio;
 
+  /// Prefixed to every path this client asks for.
+  final String root;
+
   /// Relative paths, so a base URL with a path of its own keeps it.
   Future<Map<String, dynamic>?> _getJson(String path) async {
-    final response = await _dio.get<Object?>(path);
+    final response = await _dio.get<Object?>('$root$path');
     final body = response.data;
     final decoded = body is String ? jsonDecode(body) : body;
     return decoded is Map<String, dynamic> ? decoded : null;

@@ -78,4 +78,24 @@ void main() {
       '$base/releases/en/bt-26.json',
     ]);
   });
+
+  test('a game folder is read under the base', () async {
+    final host = _StaticHost({
+      '$base/alysion/bulk-data.json': '{"data": []}',
+      '$base/alysion/releases/en.json':
+          '{"data": {"relationships": {"releases": {"data": []}}}}',
+    });
+    final api = HeroiApi(
+      root: 'alysion/',
+      dio: Dio(BaseOptions(baseUrl: HeroiApi.directoryUrl(base)))
+        ..httpClientAdapter = host,
+    );
+
+    expect(await api.latestEnglishBulk(), isNull);
+    expect(await api.releaseIds(), isEmpty);
+    expect(host.requested, [
+      '$base/alysion/bulk-data.json',
+      '$base/alysion/releases/en.json',
+    ]);
+  });
 }

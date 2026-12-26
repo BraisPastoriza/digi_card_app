@@ -39,6 +39,7 @@ extension CardCategoryName on CardCategory {
 
 extension ReleaseGroupName on ReleaseGroup {
   String name(AppLocalizations l10n) => switch (this) {
+    ReleaseGroup.alysion => l10n.releaseGroupAlysion,
     ReleaseGroup.booster => l10n.releaseGroupBooster,
     ReleaseGroup.ex => l10n.releaseGroupEx,
     ReleaseGroup.starter => l10n.releaseGroupStarter,

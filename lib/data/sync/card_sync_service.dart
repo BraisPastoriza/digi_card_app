@@ -89,11 +89,21 @@ class PreviewPackFetched extends SyncDetail {
 /// the whole dataset rather than merging: at ~25 MB that is both simpler and
 /// faster than reconciling 7,600 cards one by one.
 class CardSyncService {
-  CardSyncService(this._db, this._api, this._secondaryApi);
+  CardSyncService(
+    this._db,
+    this._api,
+    this._secondaryApi, {
+    this.previewsEnabled = true,
+  });
 
   final AppDatabase _db;
   final HeroiApi _api;
   final DigimonCardIoApi _secondaryApi;
+
+  /// Whether sets not in the card data yet are filled in from the secondary
+  /// source. Off for a game whose card pool is published whole (Alysion): the
+  /// secondary source only knows the tabletop game's sets.
+  final bool previewsEnabled;
 
   late final CardDerivations _derivations = CardDerivations(_db);
 
@@ -184,11 +194,13 @@ class CardSyncService {
       controller.add(const SyncProgress(SyncStage.parsing));
       final cards = await parseBulkFile(downloadPath);
 
-      final previews = await _fetchPreviewSets(
-        ids,
-        controller,
-        knownNumbers: {for (final card in cards) card.number},
-      );
+      final previews = previewsEnabled
+          ? await _fetchPreviewSets(
+              ids,
+              controller,
+              knownNumbers: {for (final card in cards) card.number},
+            )
+          : (cards: <ParsedCard>[], details: <ReleaseDetail>[]);
       cards.addAll(previews.cards);
 
       controller.add(const SyncProgress(SyncStage.storing));
@@ -466,6 +478,7 @@ class CardSyncService {
   /// [onlyReleaseId] refreshes a single set, which is what pulling down inside
   /// one does. Returns the sets that actually changed.
   Future<List<String>> refreshPreviews({String? onlyReleaseId}) async {
+    if (!previewsEnabled) return const [];
     final stored = await _db.releaseDao.allReleases();
     // Once the primary API publishes a set, a full sync stores it as an
     // ordinary release and it must not be overwritten from the secondary
@@ -832,33 +845,38 @@ class CardSyncService {
       await _db.batch((batch) {
         batch.insertAll(_db.releases, [
           for (final detail in _withAllPromos(details))
-            ReleasesCompanion.insert(
-              id: detail.id,
-              name: detail.name,
-              groupName: classifyRelease(detail.id).name,
-              genre: Value(detail.genre),
-              releaseDate: Value(detail.date),
-              imageUrl: Value(detail.imageUrl),
-              thumbnailUrl: Value(detail.thumbnailUrl),
-              productUri: Value(detail.productUri),
-              cardlistUri: Value(detail.cardlistUri),
-              cardCount: Value(primaryInRelease[detail.id]?.length ?? 0),
-              printingCount: Value(releaseToCards[detail.id]?.length ?? 0),
-              dataSource: Value(
-                isPreview(detail.id) ? secondarySourceName : null,
+            // An aggregate with nothing to gather is left out: Alysion has no
+            // promos and no Limited cards, and an empty group of each was
+            // all its library showed for them.
+            if (!_aggregateIds.contains(detail.id) ||
+                releaseToCards.containsKey(detail.id))
+              ReleasesCompanion.insert(
+                id: detail.id,
+                name: detail.name,
+                groupName: classifyRelease(detail.id).name,
+                genre: Value(detail.genre),
+                releaseDate: Value(detail.date),
+                imageUrl: Value(detail.imageUrl),
+                thumbnailUrl: Value(detail.thumbnailUrl),
+                productUri: Value(detail.productUri),
+                cardlistUri: Value(detail.cardlistUri),
+                cardCount: Value(primaryInRelease[detail.id]?.length ?? 0),
+                printingCount: Value(releaseToCards[detail.id]?.length ?? 0),
+                dataSource: Value(
+                  isPreview(detail.id) ? secondarySourceName : null,
+                ),
+                // Neither the promo aggregate nor a preview set appears in the
+                // API's own ordering. The aggregate floats to the top of its
+                // group; a preview set is the newest thing there is, so it sorts
+                // past every published release rather than to the -1 that
+                // `indexOf` would give it.
+                sortIndex: Value(switch (detail.id) {
+                  allPromosReleaseId => orderedIds.length + 1,
+                  final id when isPreview(id) => orderedIds.length + 2,
+                  allLimitedReleaseId => orderedIds.length + 3,
+                  final id => orderedIds.indexOf(id),
+                }),
               ),
-              // Neither the promo aggregate nor a preview set appears in the
-              // API's own ordering. The aggregate floats to the top of its
-              // group; a preview set is the newest thing there is, so it sorts
-              // past every published release rather than to the -1 that
-              // `indexOf` would give it.
-              sortIndex: Value(switch (detail.id) {
-                allPromosReleaseId => orderedIds.length + 1,
-                final id when isPreview(id) => orderedIds.length + 2,
-                allLimitedReleaseId => orderedIds.length + 3,
-                final id => orderedIds.indexOf(id),
-              }),
-            ),
         ]);
 
         batch.insertAll(_db.cards, [
@@ -974,6 +992,8 @@ class CardSyncService {
       releaseToCards[allLimitedReleaseId] = limited;
     }
   }
+
+  static const _aggregateIds = {allPromosReleaseId, allLimitedReleaseId};
 
   /// The API's releases plus the synthetic promo aggregate, which borrows its
   /// artwork from the plain promotion-card product.

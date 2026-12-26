@@ -553,6 +553,9 @@ class AppLocalizationsGl extends AppLocalizations {
   String get releaseGroupResurgence => 'Boosters Resurgence';
 
   @override
+  String get releaseGroupAlysion => 'Mazos de Alysion';
+
+  @override
   String get releaseGroupPromo => 'Cartas promocionais';
 
   @override
@@ -1907,4 +1910,21 @@ class AppLocalizationsGl extends AppLocalizations {
 
   @override
   String get banlistError => 'Non se puido cargar a banlist';
+
+  @override
+  String get gameSwitchTooltip => 'Cambiar de xogo';
+
+  @override
+  String get gameSwitchTitle => 'Xogo';
+
+  @override
+  String get gameSwitchSubtitle =>
+      'Cada xogo ten as súas propias expansións, cartas, banlist, mazos e listas de staples. Ao cambiar, o do outro xogo queda exactamente como estaba.';
+
+  @override
+  String get gameClassicDetail => 'O xogo de cartas de mesa';
+
+  @override
+  String get gameAlysionDetail =>
+      'O seu propio pool de cartas, mazos e restricións';
 }

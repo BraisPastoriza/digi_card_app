@@ -550,6 +550,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get releaseGroupResurgence => 'Resurgence Boosters';
 
   @override
+  String get releaseGroupAlysion => 'Alysion Decks';
+
+  @override
   String get releaseGroupPromo => 'Promotional Cards';
 
   @override
@@ -1896,4 +1899,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get banlistError => 'Could not load the banlist';
+
+  @override
+  String get gameSwitchTooltip => 'Switch game';
+
+  @override
+  String get gameSwitchTitle => 'Game';
+
+  @override
+  String get gameSwitchSubtitle =>
+      'Each game has its own expansions, cards, banlist, decks and staple lists. Switching leaves the other game\'s exactly as it was.';
+
+  @override
+  String get gameClassicDetail => 'The tabletop card game';
+
+  @override
+  String get gameAlysionDetail => 'Its own card pool, decks and restrictions';
 }

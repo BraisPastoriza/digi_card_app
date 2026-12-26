@@ -295,6 +295,11 @@ ReleaseGroup classifyRelease(String id) {
   final slug = id.toLowerCase();
   if (slug == allPromosReleaseId) return ReleaseGroup.promo;
   if (slug == allLimitedReleaseId) return ReleaseGroup.limited;
+  if (slug.startsWith('bd-') ||
+      slug.startsWith('sd-') ||
+      slug.startsWith('ed-')) {
+    return ReleaseGroup.alysion;
+  }
   if (slug.startsWith('bt')) return ReleaseGroup.booster;
   if (slug.startsWith('ex')) return ReleaseGroup.ex;
   if (slug.startsWith('st-') || slug.startsWith('st')) {
