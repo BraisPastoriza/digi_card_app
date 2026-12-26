@@ -158,7 +158,7 @@ class AppLocalizationsGl extends AppLocalizations {
 
   @override
   String databaseSources(String source) {
-    return 'Os datos das cartas veñen da API de Heroicc, máis $source para as coleccións que Heroicc aínda non publicou. As coleccións que se están a desvelar aparecen soas; ao buscar actualizacións vólvese descargar a lista completa cando Heroicc publica unha nova.';
+    return 'Os datos das cartas veñen da copia propia de DigiCard App da base de datos de Heroicc, ao día coas coleccións novas, máis $source para as coleccións que se están a desvelar. Esas aparecen soas; ao buscar actualizacións vólvese descargar a lista completa cada vez que se publica unha copia nova.';
   }
 
   @override
@@ -172,7 +172,7 @@ class AppLocalizationsGl extends AppLocalizations {
 
   @override
   String get cardUpdateMessage =>
-      'Heroicc publicou unha actualización da base de datos de cartas. Pode incluír coleccións que aquí seguen marcadas como AVANCE.';
+      'Publicouse unha versión nova da base de datos de cartas. Pode incluír coleccións que aquí seguen marcadas como AVANCE.';
 
   @override
   String get cardUpdateAction => 'Actualizar';
@@ -911,7 +911,7 @@ class AppLocalizationsGl extends AppLocalizations {
 
   @override
   String get creditsHeroiBody =>
-      'A base de datos de cartas, a lista de expansións e os rulings veñen da API de Heroicc.\n\nDigiCard App non está afiliada a Heroicc, nin conta co seu respaldo ou vinculación. O contido orixinal achegado por Heroicc —é dicir, a parte que non pertence a Akiyoshi Hongo, Toei Animation ou BANDAI— úsase baixo a licenza Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0).';
+      'A base de datos de cartas, a lista de expansións e os rulings xéranse coa base de datos de código aberto de Heroicc para Digimon Card Game (github.com/niamu/digimon-card-game), a partir das mesmas fontes ca API de Heroicc, e DigiCard App publícaos coas coleccións máis recentes engadidas.\n\nDigiCard App non está afiliada a Heroicc, nin conta co seu respaldo ou vinculación. O contido orixinal achegado por Heroicc —é dicir, a parte que non pertence a Akiyoshi Hongo, Toei Animation ou BANDAI— úsase e compártese baixo a licenza Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0).';
 
   @override
   String creditsPreviewTitle(String source) {
@@ -920,7 +920,7 @@ class AppLocalizationsGl extends AppLocalizations {
 
   @override
   String get creditsPreviewBody =>
-      'As coleccións que a API de Heroicc aínda non publicou énchense desde a API pública de digimoncard.io, para poder buscar as súas cartas e construír con elas desde o principio. Esas coleccións aparecen marcadas como AVANCE alá onde saian.\n\nDigiCard App non está afiliada a digimoncard.io, nin conta co seu respaldo ou vinculación. Os datos de avance mantenos a comunidade e aínda cambian: conta con que falten cousas e se corrixan, e comproba na carta impresa todo o que importe.';
+      'As coleccións xa desveladas que aínda non están na base de datos de cartas énchense desde a API pública de digimoncard.io, para poder buscar as súas cartas e construír con elas desde o principio. Esas coleccións aparecen marcadas como AVANCE alá onde saian.\n\nDigiCard App non está afiliada a digimoncard.io, nin conta co seu respaldo ou vinculación. Os datos de avance mantenos a comunidade e aínda cambian: conta con que falten cousas e se corrixan, e comproba na carta impresa todo o que importe.';
 
   @override
   String get creditsImagesTitle => 'Que fai esta app coas imaxes das cartas';
@@ -938,7 +938,7 @@ class AppLocalizationsGl extends AppLocalizations {
 
   @override
   String creditsFooter(String source) {
-    return 'Imaxes e textos das cartas © Akiyoshi Hongo, Toei Animation, © BANDAI. Datos das cartas de Heroicc e $source. DigiCard App é un proxecto de afeccionados, sen vinculación con ningún deles.';
+    return 'Imaxes e textos das cartas © Akiyoshi Hongo, Toei Animation, © BANDAI. Datos das cartas xerados coa base de datos de Heroicc e de $source. DigiCard App é un proxecto de afeccionados, sen vinculación con ningún deles.';
   }
 
   @override

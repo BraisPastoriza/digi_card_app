@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 
 import '../../core/app_info.dart';
@@ -51,46 +53,66 @@ class ReleaseDetail {
   final String? cardlistUri;
 }
 
-/// Read-only client for the Heroicc Digimon Card Game API.
+/// Read-only client for the app's card data: a static copy of the Heroicc
+/// Digimon Card Game API, kept up to date by this project.
 ///
-/// The API is public and unauthenticated, but asks callers to identify
-/// themselves with a User-Agent, so every request carries one — naming the
-/// app, its version and its repository, so Heroicc can see who is calling and
-/// read the code that does it. See [AppInfo].
+/// Heroicc's own dump stopped updating, and every set released since came
+/// through the secondary source as a preview, without alternate arts, rulings
+/// or restrictions. The copy is built from the same database Heroicc's API is
+/// built from, with the newer sets added, and published as plain files in the
+/// API's own shapes: `bulk-data.json` for `/bulk-data`, `releases/en.json`
+/// for `/releases/en` and `releases/en/<id>.json` for each release. Card data
+/// is CC BY-NC-SA 4.0, credited on the attribution screen.
+///
+/// Every request still carries a User-Agent naming the app, its version and
+/// its repository. See [AppInfo].
 class HeroiApi {
   HeroiApi({Dio? dio})
     : _dio =
           dio ??
           Dio(
             BaseOptions(
-              baseUrl: baseUrl,
+              baseUrl: directoryUrl(baseUrl),
               connectTimeout: const Duration(seconds: 20),
               receiveTimeout: const Duration(seconds: 60),
-              headers: {
-                'Accept': 'application/vnd.api+json',
-                'User-Agent': userAgent,
-              },
+              headers: {'User-Agent': userAgent},
+              // Static hosts label the files however they like; the JSON is
+              // decoded here rather than trusting the Content-Type.
+              responseType: ResponseType.plain,
             ),
           );
 
-  /// Overridable at build time, e.g.
-  /// `--dart-define=HEROI_API_URL=http://localhost:3000`, to try the app
-  /// against a local build of the API before its data reaches production.
+  /// Where the card data is published. Overridable at build time, e.g.
+  /// `--dart-define=CARD_DATA_URL=http://localhost:8000`, to try the app
+  /// against a local build of the data before it is published.
   static const baseUrl = String.fromEnvironment(
-    'HEROI_API_URL',
-    defaultValue: 'https://api.heroi.cc',
+    'CARD_DATA_URL',
+    defaultValue: 'https://braispastoriza.github.io/digicard-data',
   );
   static String get userAgent => AppInfo.userAgent;
 
-  /// The app ships English cards only; the API also serves ja, ko and zh-Hans.
+  /// [url] with a trailing slash. Dio joins the base and a relative path as
+  /// plain strings, so without one `bulk-data.json` would be glued onto the
+  /// base's last segment instead of landing inside it.
+  static String directoryUrl(String url) => url.endsWith('/') ? url : '$url/';
+
+  /// The app ships English cards only.
   static const language = 'en';
 
   final Dio _dio;
 
+  /// Relative paths, so a base URL with a path of its own keeps it.
+  Future<Map<String, dynamic>?> _getJson(String path) async {
+    final response = await _dio.get<Object?>(path);
+    final body = response.data;
+    final decoded = body is String ? jsonDecode(body) : body;
+    return decoded is Map<String, dynamic> ? decoded : null;
+  }
+
   /// The English card dump, or null if the API stops publishing one.
   Future<BulkDataFile?> latestEnglishBulk() async {
-    final response = await _dio.get<Map<String, dynamic>>('/bulk-data');
-    final entries = (response.data?['data'] as List?) ?? const [];
+    final index = await _getJson('bulk-data.json');
+    final entries = (index?['data'] as List?) ?? const [];
     for (final raw in entries) {
       final entry = raw as Map<String, dynamic>;
       final attributes = entry['attributes'] as Map<String, dynamic>? ?? {};
@@ -112,11 +134,9 @@ class HeroiApi {
 
   /// Release ids for the language, oldest first, as ordered by the API.
   Future<List<String>> releaseIds() async {
-    final response = await _dio.get<Map<String, dynamic>>(
-      '/releases/$language',
-    );
+    final index = await _getJson('releases/$language.json');
     final relationships =
-        (response.data?['data'] as Map<String, dynamic>?)?['relationships']
+        (index?['data'] as Map<String, dynamic>?)?['relationships']
             as Map<String, dynamic>?;
     final entries =
         ((relationships?['releases'] as Map<String, dynamic>?)?['data']
@@ -130,10 +150,8 @@ class HeroiApi {
   }
 
   Future<ReleaseDetail> release(String id) async {
-    final response = await _dio.get<Map<String, dynamic>>(
-      '/releases/$language/$id',
-    );
-    final data = response.data?['data'] as Map<String, dynamic>? ?? {};
+    final release = await _getJson('releases/$language/$id.json');
+    final data = release?['data'] as Map<String, dynamic>? ?? {};
     final attributes = data['attributes'] as Map<String, dynamic>? ?? {};
     final relationships = data['relationships'] as Map<String, dynamic>? ?? {};
     final cardEntries =
@@ -192,9 +210,12 @@ class HeroiApi {
     await _dio.download(
       file.downloadUrl,
       savePath,
-      // The dump is served from a different host than the API, so it needs
+      // The dump may be served from another host than the index, so it needs
       // the identifying header spelled out rather than inherited.
-      options: Options(headers: {'User-Agent': userAgent}),
+      options: Options(
+        headers: {'User-Agent': userAgent},
+        responseType: ResponseType.stream,
+      ),
       onReceiveProgress: (received, total) {
         // `total` is -1 when the server omits Content-Length; fall back to the
         // size the index reported so the progress bar still moves.

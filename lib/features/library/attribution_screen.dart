@@ -33,7 +33,7 @@ class AttributionScreen extends StatelessWidget {
           _Section(
             title: context.l10n.creditsHeroiTitle,
             body: context.l10n.creditsHeroiBody,
-            link: 'https://api.heroi.cc',
+            link: 'https://github.com/BraisPastoriza/digicard-data',
           ),
           _Section(
             title: context.l10n.creditsPreviewTitle(secondarySourceName),

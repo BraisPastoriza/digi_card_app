@@ -158,7 +158,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String databaseSources(String source) {
-    return 'Los datos de las cartas vienen de la API de Heroicc, más $source para las colecciones que Heroicc aún no ha publicado. Las colecciones que se están desvelando aparecen solas; al buscar actualizaciones se vuelve a descargar la lista completa cuando Heroicc publica una nueva.';
+    return 'Los datos de las cartas vienen de la copia propia de DigiCard App de la base de datos de Heroicc, al día con las colecciones nuevas, más $source para las colecciones que se están desvelando. Esas aparecen solas; al buscar actualizaciones se vuelve a descargar la lista completa cada vez que se publica una copia nueva.';
   }
 
   @override
@@ -172,7 +172,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cardUpdateMessage =>
-      'Heroicc ha publicado una actualización de la base de datos de cartas. Puede incluir colecciones que aquí siguen marcadas como AVANCE.';
+      'Se ha publicado una versión nueva de la base de datos de cartas. Puede incluir colecciones que aquí siguen marcadas como AVANCE.';
 
   @override
   String get cardUpdateAction => 'Actualizar';
@@ -911,7 +911,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get creditsHeroiBody =>
-      'La base de datos de cartas, la lista de expansiones y los rulings vienen de la API de Heroicc.\n\nDigiCard App no está afiliada a Heroicc, ni cuenta con su respaldo o vinculación. El contenido original aportado por Heroicc —es decir, la parte que no pertenece a Akiyoshi Hongo, Toei Animation o BANDAI— se usa bajo la licencia Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0).';
+      'La base de datos de cartas, la lista de expansiones y los rulings se generan con la base de datos de código abierto de Heroicc para Digimon Card Game (github.com/niamu/digimon-card-game), a partir de las mismas fuentes que la API de Heroicc, y DigiCard App los publica con las colecciones más recientes añadidas.\n\nDigiCard App no está afiliada a Heroicc, ni cuenta con su respaldo o vinculación. El contenido original aportado por Heroicc —es decir, la parte que no pertenece a Akiyoshi Hongo, Toei Animation o BANDAI— se usa y se comparte bajo la licencia Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0).';
 
   @override
   String creditsPreviewTitle(String source) {
@@ -920,7 +920,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get creditsPreviewBody =>
-      'Las colecciones que la API de Heroicc aún no ha publicado se rellenan desde la API pública de digimoncard.io, para poder buscar sus cartas y construir con ellas desde el principio. Esas colecciones aparecen marcadas como AVANCE allá donde salgan.\n\nDigiCard App no está afiliada a digimoncard.io, ni cuenta con su respaldo o vinculación. Los datos de avance los mantiene la comunidad y todavía cambian: cuenta con que falten cosas y se corrijan, y comprueba en la carta impresa todo lo que importe.';
+      'Las colecciones ya desveladas que todavía no están en la base de datos de cartas se rellenan desde la API pública de digimoncard.io, para poder buscar sus cartas y construir con ellas desde el principio. Esas colecciones aparecen marcadas como AVANCE allá donde salgan.\n\nDigiCard App no está afiliada a digimoncard.io, ni cuenta con su respaldo o vinculación. Los datos de avance los mantiene la comunidad y todavía cambian: cuenta con que falten cosas y se corrijan, y comprueba en la carta impresa todo lo que importe.';
 
   @override
   String get creditsImagesTitle =>
@@ -939,7 +939,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String creditsFooter(String source) {
-    return 'Imágenes y textos de las cartas © Akiyoshi Hongo, Toei Animation, © BANDAI. Datos de las cartas de Heroicc y $source. DigiCard App es un proyecto de aficionados, sin vinculación con ninguno de ellos.';
+    return 'Imágenes y textos de las cartas © Akiyoshi Hongo, Toei Animation, © BANDAI. Datos de las cartas generados con la base de datos de Heroicc y de $source. DigiCard App es un proyecto de aficionados, sin vinculación con ninguno de ellos.';
   }
 
   @override

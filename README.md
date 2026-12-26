@@ -64,23 +64,33 @@ locally; card images are cached as you view them.
 
 ## Card data
 
-Card data comes from the [Heroicc API](https://heroi.cc/docs/api) at
-`https://api.heroi.cc`, which is public and unauthenticated.
+Card data comes from this project's own copy of the
+[Heroicc API](https://heroi.cc/docs/api)'s data, published as static files
+at `https://braispastoriza.github.io/digicard-data` from the
+[digicard-data](https://github.com/BraisPastoriza/digicard-data) repository.
+Heroicc's own dump stopped updating in July 2026, so every set released since
+reached the app only as a preview. The copy is built from the same open-source
+database the Heroicc API is built from
+([niamu/digimon-card-game](https://github.com/niamu/digimon-card-game)), with
+the newer sets added, and keeps the API's shapes: `bulk-data.json` for
+`/bulk-data`, `releases/en.json` for `/releases/en` and
+`releases/en/<id>.json` for each release. See
+[Publishing the card data](#publishing-the-card-data).
 
-Both APIs are run as a courtesy, so every request the app makes identifies
+Both sources are run as a courtesy, so every request the app makes identifies
 itself: `DigiCardApp/<version> (+<repository URL>)`, defined once in
 `AppInfo`. An operator looking at their access log can tell which client the
 traffic is, what version of it, and read the code that produced it. The
 secondary source publishes a rate limit, and the client backs off and retries
 when it is told to rather than treating a 429 as an empty set.
 
-The app syncs by downloading the English bulk dump (~25 MB, ~7,700 printings
-covering ~4,400 distinct cards) in one request and writing it to a local
+The app syncs by downloading the English bulk dump (~27 MB, ~8,300 printings
+covering ~4,600 distinct cards) in one request and writing it to a local
 SQLite database, rather than fetching cards individually — the per-card and
 per-release endpoints return only identifiers, so building the library card by
 card would take thousands of requests.
 
-Sets Heroicc has not published yet come from a second source, the
+Sets that are revealed but not yet in the card data come from a second source, the
 [digimoncard.io public API](https://digimoncard.io/api-documentation), one
 request per set. Those sets are marked PREVIEW throughout the app: their data
 is community-maintained, still changing, and carries no rulings or alternate
@@ -88,15 +98,15 @@ arts. They are found rather than listed: each refresh asks for the set after
 the newest BT, EX, LM and ST the app knows, which comes back empty until the
 first card is revealed (`previewReleases` remains for the few the discovery
 cannot find or name). Promos are not revealed as a pack, so the refresh asks
-for promo numbers past the newest one Heroicc has, ten at a time, and keeps
-them in a Preview Promos release. Each preview retires itself the day Heroicc
-starts publishing it — the sync skips any preview whose id the primary API
-already serves, and counts promos on from Heroicc's newest — so no code has to
-be deleted.
+for promo numbers past the newest one the card data has, ten at a time, and keeps
+them in a Preview Promos release. Each preview retires itself the day the
+card data starts publishing it — the sync skips any preview whose id the
+primary source already serves, and counts promos on from its newest — so no
+code has to be deleted.
 
 Preview sets are re-read between full syncs. A full sync is skipped whenever
-the Heroicc bulk dump is unchanged, and that dump is republished every few
-months, so without this a set revealed card by card stayed frozen at whatever
+the bulk dump is unchanged, and a new one is published only when a set lands,
+so without this a set revealed card by card stayed frozen at whatever
 had been spoiled on the day of the first sync. Opening the library or a
 preview set checks them if they have not been checked in six hours, and
 pulling down inside a preview set checks that one on demand. The refresh
@@ -182,10 +192,39 @@ than crash.
 Useful when the API changes shape:
 
 ```bash
-curl -H "User-Agent: DigiCardApp/1.4.0 (+https://github.com/BraisPastoriza/digi_card_app)"   https://api.heroi.cc/bulk-data
-curl -o en.json <the English download link from that response>
+curl https://braispastoriza.github.io/digicard-data/bulk-data.json
+curl -o en.json <the download link from that response>
 dart run tool/inspect_bulk.dart en.json
 ```
+
+### Publishing the card data
+
+`tool/card_data/build_static.py` turns a local build of the Heroicc API into
+the static files the app reads. The steps, from a clone of
+[niamu/digimon-card-game](https://github.com/niamu/digimon-card-game) with the
+new sets added:
+
+1. Ingest the cards (`db`: `dcg.db.core/process-cards`, then
+   `dcg.db.db/export!`) and copy `cards.transit.json` into `api/resources`.
+2. Export the bulk files and serve the API with
+   `IMAGES_ORIGIN=https://images.heroi.cc` (`clojure -X:bulk-data-export!`,
+   then `clojure -X:serve`).
+3. Build the site:
+
+   ```bash
+   python3 -I tool/card_data/build_static.py      --images <clone>/db/resources/images      --base https://braispastoriza.github.io/digicard-data --out site
+   ```
+
+4. Publish `site` as the single commit of the data repository's `gh-pages`
+   branch.
+
+A database built from scratch lacks printings Bandai's site no longer lists,
+so the script copies every release and card the production Heroicc API has
+and the local build lacks. Images production already serves keep its URLs;
+the new sets' images are copied into the site. Each build names its dump by
+date, which gives it a new id, and that is what offers the update in the app.
+To try a build before publishing it, serve `site` locally and run the app
+with `--dart-define=CARD_DATA_URL=http://localhost:8000`.
 
 ## Layout
 
@@ -194,7 +233,7 @@ lib/
   core/            theme, router, providers, card-text parsing
   domain/models/   cards, releases, decks, filters, deck rules
   data/
-    api/           Heroicc API client
+    api/           card data and digimoncard.io clients
     db/            drift schema, DAOs, row mappers
     sync/          bulk download, isolate parsing, database load
   features/
@@ -223,7 +262,8 @@ Card images, card text and related imagery are the intellectual property of
 with, endorsed by, or connected to Bandai Namco Entertainment, Toei Animation,
 Heroicc or digimoncard.io.
 
-Original content provided by Heroicc is used under
+Original content provided by Heroicc is used, and the card data built from it
+is shared, under
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The
 **NonCommercial** term applies to the app as it runs, not just to this
 repository: no ads, no paid version, no monetisation while it uses that data.

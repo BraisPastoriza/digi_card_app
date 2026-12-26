@@ -96,10 +96,10 @@ void main() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     await db.customStatement('PRAGMA foreign_keys = ON');
 
-    final primary = Dio(BaseOptions(baseUrl: HeroiApi.baseUrl))
+    final primary = Dio(BaseOptions(baseUrl: 'https://data.test/'))
       ..httpClientAdapter = _RoutedAdapter(
         (options) => switch (options.uri.path) {
-          '/bulk-data' => {
+          '/bulk-data.json' => {
             'data': [
               {
                 'type': 'bulk-data',
@@ -115,7 +115,7 @@ void main() {
               },
             ],
           },
-          '/releases/en' => {
+          '/releases/en.json' => {
             'data': {
               'relationships': {
                 'releases': {
@@ -127,12 +127,16 @@ void main() {
               },
             },
           },
-          '/releases/en/bt-25' => _release('bt-25', 'DUAL REVOLUTION [BT-25]', [
-            'BT25-001',
-          ]),
-          '/releases/en/bt-26' => _release('bt-26', 'TIMELESS BONDS [BT-26]', [
-            'BT26-001',
-          ]),
+          '/releases/en/bt-25.json' => _release(
+            'bt-25',
+            'DUAL REVOLUTION [BT-25]',
+            ['BT25-001'],
+          ),
+          '/releases/en/bt-26.json' => _release(
+            'bt-26',
+            'TIMELESS BONDS [BT-26]',
+            ['BT26-001'],
+          ),
           '/bulk-data/en-1.json' => [
             _card('BT25-001', 'Agumon'),
             _card('BT26-001', 'Gabumon'),

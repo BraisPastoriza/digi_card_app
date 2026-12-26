@@ -146,7 +146,7 @@
   "@databaseNever": {
     "description": "Stands in for a download that has not happened."
   },
-  "databaseSources": "Card data comes from the Heroicc API, plus {source} for sets Heroicc has not published yet. Sets still being revealed show up on their own; checking for updates downloads the full card list again once Heroicc publishes a new one.",
+  "databaseSources": "Card data comes from DigiCard App's own copy of the Heroicc card database, kept up to date with new sets, plus {source} for sets that are still being revealed. Those show up on their own; checking for updates downloads the full card list again whenever a new copy is published.",
   "@databaseSources": {
     "placeholders": {
       "source": {
@@ -157,7 +157,7 @@
   "databaseCredits": "Data sources & credits",
   "databaseCheckUpdates": "Check for updates",
   "cardUpdateTitle": "New card data available",
-  "cardUpdateMessage": "Heroicc has published an update to the card database. It may include sets that are still marked PREVIEW here.",
+  "cardUpdateMessage": "A new version of the card database has been published. It may include sets that are still marked PREVIEW here.",
   "cardUpdateAction": "Update",
   "cardUpdateDismiss": "Not now",
   "appUpdateTitle": "DigiCard App {version} is available",
@@ -744,7 +744,7 @@
   "creditsArtworkTitle": "Card artwork and card text",
   "creditsArtworkBody": "All card images, card text and related imagery are the intellectual property of © Akiyoshi Hongo, Toei Animation and © BANDAI. Their copyrights, trademarks and related rights apply.\n\nDigiCard App is a fan-made tool. It is not affiliated with, endorsed by, or connected to Bandai Namco Entertainment or Toei Animation.",
   "creditsHeroiTitle": "Card data — Heroicc",
-  "creditsHeroiBody": "The card database, expansion list and rulings come from the Heroicc API.\n\nDigiCard App is not affiliated with, endorsed by, or connected to Heroicc. Original content provided by Heroicc — that is, the parts not owned by Akiyoshi Hongo, Toei Animation or BANDAI — is used under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International licence (CC BY-NC-SA 4.0).",
+  "creditsHeroiBody": "The card database, expansion list and rulings are built with Heroicc's open-source Digimon Card Game database (github.com/niamu/digimon-card-game), from the same sources as the Heroicc API, and published by DigiCard App with the newest sets added.\n\nDigiCard App is not affiliated with, endorsed by, or connected to Heroicc. Original content provided by Heroicc — that is, the parts not owned by Akiyoshi Hongo, Toei Animation or BANDAI — is used and shared under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International licence (CC BY-NC-SA 4.0).",
   "creditsPreviewTitle": "Preview sets — {source}",
   "@creditsPreviewTitle": {
     "placeholders": {
@@ -753,12 +753,12 @@
       }
     }
   },
-  "creditsPreviewBody": "A set the Heroicc API has not published yet is filled in from the digimoncard.io public API so its cards can be searched and built with early. Those sets are marked PREVIEW wherever they appear.\n\nDigiCard App is not affiliated with, endorsed by, or connected to digimoncard.io. Preview data is community-maintained and still changing: expect gaps and corrections, and check anything that matters against the printed card.",
+  "creditsPreviewBody": "A set that has been revealed but is not in the card database yet is filled in from the digimoncard.io public API so its cards can be searched and built with early. Those sets are marked PREVIEW wherever they appear.\n\nDigiCard App is not affiliated with, endorsed by, or connected to digimoncard.io. Preview data is community-maintained and still changing: expect gaps and corrections, and check anything that matters against the printed card.",
   "creditsImagesTitle": "How this app treats card images",
   "creditsImagesBody": "Card images are shown and exported whole. The app does not crop or cover the copyright line or the artist name, and adds no watermark, stamp or logo of its own to a card image.",
   "creditsCachingTitle": "Caching",
   "creditsCachingBody": "The full card list is downloaded once and kept on your device, so browsing and deck building make no further requests. Both APIs ask callers to cache rather than re-fetch, and to identify themselves; this app sends its own User-Agent on every request.",
-  "creditsFooter": "Card images and text © Akiyoshi Hongo, Toei Animation, © BANDAI. Card data from Heroicc and {source}. DigiCard App is a fan project, not affiliated with any of them.",
+  "creditsFooter": "Card images and text © Akiyoshi Hongo, Toei Animation, © BANDAI. Card data built with Heroicc's database, and from {source}. DigiCard App is a fan project, not affiliated with any of them.",
   "@creditsFooter": {
     "placeholders": {
       "source": {

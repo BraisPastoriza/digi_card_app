@@ -83,7 +83,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
 
-      expect(primary.paths, contains('/bulk-data'));
+      expect(primary.paths.single, endsWith('bulk-data.json'));
       expect(container.read(resyncRequestedProvider), isFalse);
     },
   );

@@ -355,7 +355,7 @@ abstract class AppLocalizations {
   /// No description provided for @databaseSources.
   ///
   /// In en, this message translates to:
-  /// **'Card data comes from the Heroicc API, plus {source} for sets Heroicc has not published yet. Sets still being revealed show up on their own; checking for updates downloads the full card list again once Heroicc publishes a new one.'**
+  /// **'Card data comes from DigiCard App\'s own copy of the Heroicc card database, kept up to date with new sets, plus {source} for sets that are still being revealed. Those show up on their own; checking for updates downloads the full card list again whenever a new copy is published.'**
   String databaseSources(String source);
 
   /// No description provided for @databaseCredits.
@@ -379,7 +379,7 @@ abstract class AppLocalizations {
   /// No description provided for @cardUpdateMessage.
   ///
   /// In en, this message translates to:
-  /// **'Heroicc has published an update to the card database. It may include sets that are still marked PREVIEW here.'**
+  /// **'A new version of the card database has been published. It may include sets that are still marked PREVIEW here.'**
   String get cardUpdateMessage;
 
   /// No description provided for @cardUpdateAction.
@@ -1543,7 +1543,7 @@ abstract class AppLocalizations {
   /// No description provided for @creditsHeroiBody.
   ///
   /// In en, this message translates to:
-  /// **'The card database, expansion list and rulings come from the Heroicc API.\n\nDigiCard App is not affiliated with, endorsed by, or connected to Heroicc. Original content provided by Heroicc — that is, the parts not owned by Akiyoshi Hongo, Toei Animation or BANDAI — is used under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International licence (CC BY-NC-SA 4.0).'**
+  /// **'The card database, expansion list and rulings are built with Heroicc\'s open-source Digimon Card Game database (github.com/niamu/digimon-card-game), from the same sources as the Heroicc API, and published by DigiCard App with the newest sets added.\n\nDigiCard App is not affiliated with, endorsed by, or connected to Heroicc. Original content provided by Heroicc — that is, the parts not owned by Akiyoshi Hongo, Toei Animation or BANDAI — is used and shared under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International licence (CC BY-NC-SA 4.0).'**
   String get creditsHeroiBody;
 
   /// No description provided for @creditsPreviewTitle.
@@ -1555,7 +1555,7 @@ abstract class AppLocalizations {
   /// No description provided for @creditsPreviewBody.
   ///
   /// In en, this message translates to:
-  /// **'A set the Heroicc API has not published yet is filled in from the digimoncard.io public API so its cards can be searched and built with early. Those sets are marked PREVIEW wherever they appear.\n\nDigiCard App is not affiliated with, endorsed by, or connected to digimoncard.io. Preview data is community-maintained and still changing: expect gaps and corrections, and check anything that matters against the printed card.'**
+  /// **'A set that has been revealed but is not in the card database yet is filled in from the digimoncard.io public API so its cards can be searched and built with early. Those sets are marked PREVIEW wherever they appear.\n\nDigiCard App is not affiliated with, endorsed by, or connected to digimoncard.io. Preview data is community-maintained and still changing: expect gaps and corrections, and check anything that matters against the printed card.'**
   String get creditsPreviewBody;
 
   /// No description provided for @creditsImagesTitle.
@@ -1585,7 +1585,7 @@ abstract class AppLocalizations {
   /// No description provided for @creditsFooter.
   ///
   /// In en, this message translates to:
-  /// **'Card images and text © Akiyoshi Hongo, Toei Animation, © BANDAI. Card data from Heroicc and {source}. DigiCard App is a fan project, not affiliated with any of them.'**
+  /// **'Card images and text © Akiyoshi Hongo, Toei Animation, © BANDAI. Card data built with Heroicc\'s database, and from {source}. DigiCard App is a fan project, not affiliated with any of them.'**
   String creditsFooter(String source);
 
   /// No description provided for @issueMainDeckShort.

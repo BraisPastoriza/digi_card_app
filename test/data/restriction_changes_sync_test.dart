@@ -80,10 +80,10 @@ void main() {
     dump = [_card('BT1-010', 'Agumon'), _card('BT1-020', 'Gabumon')];
     dumpId = 'first';
 
-    final primary = Dio(BaseOptions(baseUrl: HeroiApi.baseUrl))
+    final primary = Dio(BaseOptions(baseUrl: 'https://data.test/'))
       ..httpClientAdapter = _RoutedAdapter(
         (options) => switch (options.uri.path) {
-          '/bulk-data' => {
+          '/bulk-data.json' => {
             'data': [
               {
                 'type': 'bulk-data',
@@ -99,7 +99,7 @@ void main() {
               },
             ],
           },
-          '/releases/en' => {
+          '/releases/en.json' => {
             'data': {
               'relationships': {
                 'releases': {'data': <Object>[]},
