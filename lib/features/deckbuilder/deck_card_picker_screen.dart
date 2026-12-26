@@ -188,6 +188,7 @@ class _DeckCardPickerScreenState extends ConsumerState<DeckCardPickerScreen> {
                   ),
                   Expanded(
                     child: TextField(
+                      onTap: showKeyboard,
                       controller: _controller,
                       textInputAction: TextInputAction.search,
                       onChanged: _onQueryChanged,

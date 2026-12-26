@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/digimon_colors.dart';
@@ -288,4 +289,15 @@ class SectionHeader extends StatelessWidget {
       ),
     );
   }
+}
+
+/// For a text field's `onTap`: asks for the keyboard on every tap.
+///
+/// A field keeps its focus when the keyboard is hidden from outside the app
+/// (the keyboard's own hide key, the system's hide button), and Flutter is
+/// not told. Tapping the field then moves the cursor but may not ask for the
+/// keyboard again, leaving no way to type short of leaving the screen.
+/// Asking is harmless when the keyboard is already up.
+void showKeyboard() {
+  SystemChannels.textInput.invokeMethod<void>('TextInput.show');
 }

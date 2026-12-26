@@ -100,6 +100,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   ),
                   Expanded(
                     child: TextField(
+                      onTap: showKeyboard,
                       controller: _controller,
                       autofocus: filter.isEmpty,
                       textInputAction: TextInputAction.search,

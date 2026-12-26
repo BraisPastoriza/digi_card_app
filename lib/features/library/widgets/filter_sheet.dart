@@ -10,6 +10,7 @@ import '../../../domain/models/card_enums.dart';
 import '../../../l10n/l10n.dart';
 import '../../../l10n/labels.dart';
 import '../../../domain/models/card_filter.dart';
+import '../../../shared/widgets/common.dart';
 import '../library_providers.dart';
 import 'multi_select_page.dart';
 
@@ -684,6 +685,7 @@ class _AsyncChipSectionState extends State<_AsyncChipSection> {
             children: [
               if (widget.searchable && values.length > 8) ...[
                 TextField(
+                  onTap: showKeyboard,
                   onChanged: (value) => setState(() => _query = value),
                   decoration: InputDecoration(
                     isDense: true,

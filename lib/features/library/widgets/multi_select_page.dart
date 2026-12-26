@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../../shared/widgets/common.dart';
 
 class MultiSelectOption {
   const MultiSelectOption({
@@ -91,6 +92,7 @@ class _MultiSelectPageState extends State<_MultiSelectPage> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
             child: TextField(
+              onTap: showKeyboard,
               autofocus: false,
               onChanged: (value) => setState(() => _query = value),
               decoration: InputDecoration(

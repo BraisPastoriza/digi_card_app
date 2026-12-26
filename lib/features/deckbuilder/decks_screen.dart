@@ -169,6 +169,7 @@ class _DecksScreenState extends ConsumerState<DecksScreen>
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                 child: TextField(
+                  onTap: showKeyboard,
                   controller: _controller,
                   onChanged: (value) => setState(() => _query = value),
                   textInputAction: TextInputAction.search,

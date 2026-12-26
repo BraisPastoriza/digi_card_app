@@ -109,6 +109,7 @@ class _StapleCardPickerScreenState
                   ),
                   Expanded(
                     child: TextField(
+                      onTap: showKeyboard,
                       controller: _controller,
                       textInputAction: TextInputAction.search,
                       onChanged: _onQueryChanged,
