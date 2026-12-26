@@ -966,11 +966,16 @@ class CardSyncService {
     List<ReleaseDetail> details,
   ) {
     final promoCards = <String>{};
+    var promoReleases = 0;
     for (final entry in releaseToCards.entries) {
       if (classifyRelease(entry.key) != ReleaseGroup.promo) continue;
+      if (entry.value.isEmpty) continue;
+      promoReleases++;
       promoCards.addAll(entry.value);
     }
-    if (promoCards.isNotEmpty) {
+    // Gathering one release into itself would only list it twice: Alysion's
+    // promos are a single release.
+    if (promoReleases > 1) {
       releaseToCards[allPromosReleaseId] = promoCards;
     }
   }

@@ -38,6 +38,12 @@
     "SD-03",
     "ED-01"
   ],
+  "_promosComment": "Promo cards in Alysion's pool, by number: every printing of them, filed under the tabletop promotion release's id, name and artwork.",
+  "promos": {
+    "release": "p",
+    "first": 1,
+    "last": 40
+  },
   "_limitsDateComment": "The date the limits are recorded under. Fixed rather than the build date, so a rebuild is not read by the app as a change to the restrictions.",
   "limitsDate": "2026-11-25",
   "limits": {

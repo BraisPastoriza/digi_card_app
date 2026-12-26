@@ -213,7 +213,7 @@ Alysion's data is built from the tabletop data by
 Alysion has no BT boosters: each BD booster holds the cards of the BT with
 its number as well as its own, and carries its name, so BD-01 NEW EVOLUTION
 is BT1's cards plus the BD01 cards. Its SD decks sit with ST-1 to ST-8 among
-the starter decks. Alysion's own products are found on digimoncard.io by
+the starter decks, and promos P-001 to P-040 make up its promotion cards. Alysion's own products are found on digimoncard.io by
 number; the config names them and lists the ones left out of the app, and
 only the limits it lists apply. It has no preview sets.
 

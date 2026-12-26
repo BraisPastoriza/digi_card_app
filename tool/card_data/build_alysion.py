@@ -16,6 +16,9 @@ folder, in the same shapes as the tabletop data (see build_static.py):
   printed in ST-25 and ST-26) is taken from there, with its rulings and
   block icon; the rest are converted from digimoncard.io's rows the way the
   app converts preview sets.
+* Promo cards P-001 to P-040 (the range alysion.json gives) go into one
+  promotion release, every printing of them wherever the tabletop game
+  printed it, under the tabletop promotion release's name and artwork.
 * Every card loses the tabletop restrictions, and the limits in alysion.json
   are applied instead.
 * digimoncard.io answers a card it has no art for yet with one stand-in
@@ -285,12 +288,27 @@ def main():
                   f"({sum(1 for r in rows if text(r['id']) in base_printing)} from the tabletop data)"
                   + (f" + {len(carried)} BT{n} printings" if carried else ""))
 
+    # Promos: every printing of the numbers in range, wherever printed.
+    promos = config.get("promos")
+    promo_ids = []
+    if promos:
+        first, last = promos["first"], promos["last"]
+        promo_ids = [
+            card_id for card_id, card in tabletop_cards.items()
+            if re.fullmatch(r"P-(\d+)", card["data"]["attributes"]["number"])
+            and first <= int(card["data"]["attributes"]["number"][2:]) <= last
+        ]
+        source = load(os.path.join(args.tabletop, "releases", LANGUAGE, f"{promos['release']}.json"))
+        source["data"]["relationships"] = {"cards": {"data": [card_ref(i) for i in promo_ids]}}
+        releases[promos["release"]] = source
+        print(f"{promos['release']}: {len(promo_ids)} printings of P-{first:03d} to P-{last:03d}")
+
     # Cards: whatever the releases list, from the tabletop data or the decks.
     cards = {}
     for documents in deck_cards.values():
         for document in documents:
             cards.setdefault(document["data"]["id"], document)
-    for release_id in config["releases"]:
+    for release_id in config["releases"] + ([promos["release"]] if promos else []):
         for ref in releases[release_id]["data"].get("relationships", {}).get("cards", {}).get("data", []):
             if ref["id"] in tabletop_cards:
                 cards.setdefault(ref["id"], copy.deepcopy(tabletop_cards[ref["id"]]))
@@ -325,6 +343,8 @@ def main():
     tabletop_order = [ref["id"].split("/")[-1]
                       for ref in language_doc["data"]["relationships"]["releases"]["data"]]
     order = list(deck_cards) + [r for r in tabletop_order if r in config["releases"]]
+    if promos:
+        order.append(promos["release"])
 
     out = os.path.join(args.out, "alysion")
     if os.path.exists(out):
