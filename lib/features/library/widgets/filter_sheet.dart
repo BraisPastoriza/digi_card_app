@@ -72,7 +72,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
   ///
   /// The names in here identify the sections; what each one is called on
   /// screen comes from the translations and can change under them.
-  final _open = <String>{'Color', 'Card type', 'Level'};
+  final _open = <String>{'Color', 'Card type', 'Level', 'Rarity'};
 
   @override
   void dispose() {
@@ -259,6 +259,16 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                   ),
                 ),
               ),
+              _AsyncChipSection(
+                title: context.l10n.filterRarity,
+                options: ref.watch(rarityOptionsProvider),
+                selected: _draft.rarities,
+                expanded: _open.contains('Rarity'),
+                onToggle: () => _toggleSection('Rarity'),
+                onSelect: (rarity) => _edit(
+                  (f) => f.copyWith(rarities: _toggled(f.rarities, rarity)),
+                ),
+              ),
               _RangeSection(
                 title: context.l10n.filterPlayCost,
                 range: _draft.playCost,
@@ -298,16 +308,6 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                 matchMode: _draft.keywordMatchMode,
                 onMatchModeChanged: (mode) =>
                     _edit((f) => f.copyWith(keywordMatchMode: mode)),
-              ),
-              _AsyncChipSection(
-                title: context.l10n.filterRarity,
-                options: ref.watch(rarityOptionsProvider),
-                selected: _draft.rarities,
-                expanded: _open.contains('Rarity'),
-                onToggle: () => _toggleSection('Rarity'),
-                onSelect: (rarity) => _edit(
-                  (f) => f.copyWith(rarities: _toggled(f.rarities, rarity)),
-                ),
               ),
               _AsyncChipSection(
                 title: context.l10n.filterAttribute,
