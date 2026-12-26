@@ -16,13 +16,17 @@ browser or file manager, since this is not coming from the Play Store.
 Check the SHA-256 printed in the release notes against the file you downloaded
 if you want to be sure it is the build that was published.
 
-The first launch downloads the card database, about 25 MB over roughly two
+The first launch downloads the card database, about 27 MB over roughly two
 minutes. After that the app works offline.
 
 From 1.4.0 on, the app checks this repository for a newer release once a day
 and offers it in the library: it downloads the APK built for your phone,
 checks it against the digest GitHub recorded, and hands it to Android's
 installer, which still asks you to confirm.
+
+From 1.5.0 on, the cards come from this project's own copy of the card data,
+with the sets released since July 2026 in full rather than as previews, and
+the app holds **Digimon Alysion** as a second game beside the tabletop one.
 
 ## What it does
 
@@ -35,7 +39,9 @@ how you find the card that is both Dragon and Vaccine. Card pages show the
 full rules text, digivolution requirements, alternate arts, official rulings,
 errata and restriction status, and a card the list limits or bans carries a
 badge wherever its picture appears. A card can be put on a staple list or in a
-deck from its own page. A set's cards can be narrowed with the same filters as
+deck from its own page, and looked up on Cardmarket. Swiping sideways on a
+card's page moves to the previous or next card of the expansion it was opened
+from. A set's cards can be narrowed with the same filters as
 a search, and the whole restriction list — banned cards, limited cards and
 banned pairs, each with the date it took effect — has a page of its own.
 
@@ -54,6 +60,11 @@ A deck goes from one phone to another as a **QR code**, scanned with the
 camera or read from a saved image, and every deck and staple list can be
 **backed up** to a file and restored. When a card sync brings a new
 restriction list, the decks it reaches say so, card by card.
+
+**Digimon Alysion** sits beside the tabletop game as a second instance of
+the app, switched from the game name under the Library and Decks titles: its
+own boosters (BD-01 to BD-05, each with the cards of the BT of its number),
+starter decks, promos and restrictions, and its own decks and staple lists.
 
 The interface is in English, Spanish and Galician, following the device unless
 you pick one under Library → translate. Card names and card text stay in English, which
@@ -305,10 +316,11 @@ card data and artwork belong to the parties above and are not licensed by it.
 
 ## Roadmap
 
-1.4.0 covers the library, the deck builder with revisions, deck import and
+1.5.0 covers the library, the deck builder with revisions, deck import and
 export (as text, image or QR code), the preview sets and promos, staple lists,
-test hands and draw odds, the restriction list, backups, in-app updates, and a
-Spanish and Galician interface.
+test hands and draw odds, the restriction list, backups, in-app updates, a
+Spanish and Galician interface, the project's own card data with every set
+released so far, Digimon Alysion as a second game, and Cardmarket lookups.
 
 Planned next:
 
