@@ -8,7 +8,11 @@ folder, in the same shapes as the tabletop data (see build_static.py):
 * The tabletop releases listed in alysion.json are copied as they are.
 * Alysion's own decks (BD, SD and ED numbers) are found on digimoncard.io
   by number, BD01, BD02, ... until one comes back empty, and each becomes a
-  release of its own. A card the tabletop data also has (the Alysion cards
+  release of its own.
+* Alysion has no BT boosters: each BD booster holds the cards of the BT with
+  its number as well as its own, so BD-01 is BT1's cards plus the BD01
+  cards. Those BT cards are taken from the tabletop releases alysion.json
+  lists under `boosterSources`. A card the tabletop data also has (the Alysion cards
   printed in ST-25 and ST-26) is taken from there, with its rulings and
   block icon; the rest are converted from digimoncard.io's rows the way the
   app converts preview sets.
@@ -30,6 +34,7 @@ import glob
 import hashlib
 import json
 import os
+import re
 import shutil
 import sys
 import time
@@ -190,6 +195,27 @@ def main():
             raise SystemExit(f"tabletop release {release_id} not found")
         releases[release_id] = load(path)
 
+    # The BT cards each BD booster carries, by BT number: BT1-001 goes to
+    # BD-01. Every printing the source releases list is kept, alternate arts
+    # included, as in the tabletop game's own releases.
+    booster_prefix = config["boosterPrefix"]
+    bt_cards = {}
+    for release_id in config["boosterSources"]:
+        path = os.path.join(args.tabletop, "releases", LANGUAGE, f"{release_id}.json")
+        if not os.path.isfile(path):
+            raise SystemExit(f"tabletop release {release_id} not found")
+        for ref in load(path)["data"].get("relationships", {}).get("cards", {}).get("data", []):
+            card = tabletop_cards.get(ref["id"])
+            if card is None:
+                continue
+            number = card["data"]["attributes"]["number"]
+            head = number.split("-")[0]
+            if head.startswith("BT") and head[2:].isdigit():
+                bt_cards.setdefault(int(head[2:]), {})[ref["id"]] = card
+            elif re.fullmatch(r"bt-\d+", release_id):
+                # A promo packed into the booster (P-028 in BT-4) goes with it.
+                bt_cards.setdefault(int(release_id[3:]), {})[ref["id"]] = card
+
     # Alysion's own decks.
     deck_cards = {}  # release id -> card documents
     for prefix, label in config["decks"].items():
@@ -206,6 +232,10 @@ def main():
             for row in sorted({r["id"]: r for r in rows}.values(), key=lambda r: r["id"]):
                 known = base_printing.get(text(row["id"]))
                 documents.append(copy.deepcopy(known) if known else convert(row, title))
+            carried = []
+            if prefix == booster_prefix:
+                carried = [copy.deepcopy(c) for c in bt_cards.get(n, {}).values()]
+                documents = carried + documents
             deck_cards[release_id] = documents
             releases[release_id] = {
                 "data": {
@@ -217,8 +247,9 @@ def main():
                     },
                 }
             }
-            print(f"{release_id}: {len(documents)} cards "
-                  f"({sum(1 for r in rows if text(r['id']) in base_printing)} from the tabletop data)")
+            print(f"{release_id}: {len(documents)} printings: {len(rows)} {code} cards "
+                  f"({sum(1 for r in rows if text(r['id']) in base_printing)} from the tabletop data)"
+                  + (f" + {len(carried)} BT{n} printings" if carried else ""))
 
     # Cards: whatever the releases list, from the tabletop data or the decks.
     cards = {}

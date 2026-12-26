@@ -1,10 +1,14 @@
 {
-  "_comment": "Digimon Alysion's card pool and restrictions, for build_alysion.py. Tabletop releases are copied from the tabletop card data by id; Alysion's own decks are found on digimoncard.io by number (BD01, BD02, ... until one comes back empty). Only the limits listed here apply: the tabletop restrictions do not.",
-  "releases": [
+  "_comment": "Digimon Alysion's card pool and restrictions, for build_alysion.py. The tabletop releases under releases are copied from the tabletop card data by id; Alysion's own decks are found on digimoncard.io by number (BD01, BD02, ... until one comes back empty). Only the limits listed here apply: the tabletop restrictions do not.",
+  "_boosterComment": "Alysion has no BT boosters: each BD booster holds the cards of the BT with its number as well as its own (BD-01 = BT1 + BD01). The BT cards come from these tabletop releases. BD boosters past the last BT here hold only their own cards.",
+  "boosterPrefix": "BD",
+  "boosterSources": [
     "bt01-03-v1-0",
     "bt01-03-v1-5",
     "bt-04",
-    "bt-05",
+    "bt-05"
+  ],
+  "releases": [
     "st-01",
     "st-02",
     "st-03",

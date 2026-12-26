@@ -210,10 +210,12 @@ rebuilt with it, so a deck can never meet the other game's cards. See
 
 Alysion's data is built from the tabletop data by
 `tool/card_data/build_alysion.py`, configured by `tool/card_data/alysion.json`:
-the tabletop releases in its pool (BT-1 to BT-5, ST-1 to ST-8) are copied as
-they are, Alysion's own decks (BD, SD and ED numbers) are found on
-digimoncard.io by number and become a release each, and only the limits the
-config lists apply. It has no preview sets.
+Alysion has no BT boosters: each BD booster holds the cards of the BT with
+its number as well as its own, so BD-01 is BT1's cards plus the BD01 cards.
+The starter decks in its pool (ST-1 to ST-8) are copied as they are,
+Alysion's own decks (BD, SD and ED numbers) are found on digimoncard.io by
+number and become a release each, and only the limits the config lists
+apply. It has no preview sets.
 
 ### Publishing the card data
 
