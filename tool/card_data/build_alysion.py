@@ -18,6 +18,10 @@ folder, in the same shapes as the tabletop data (see build_static.py):
   app converts preview sets.
 * Every card loses the tabletop restrictions, and the limits in alysion.json
   are applied instead.
+* digimoncard.io answers a card it has no art for yet with one stand-in
+  image, the card back. A converted card whose image is that stand-in is
+  published with an empty `image`, which the app draws as a missing image;
+  the next build picks the art up once it is there.
 
 Run it after build_static.py, on the folder that wrote:
 
@@ -155,6 +159,33 @@ def convert(row, notes):
     }
 
 
+def drop_stand_in_images(documents, user_agent):
+    """Empties the image of converted cards that only have the stand-in.
+
+    The stand-in is recognised by being the same file for several cards: no
+    two real cards share their art byte for byte."""
+    by_hash = {}
+    for document in documents:
+        attributes = document["data"]["attributes"]
+        url = attributes.get("image", "")
+        if not url.startswith(SECONDARY_IMAGES):
+            continue
+        request = urllib.request.Request(url, headers={"User-Agent": user_agent})
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                digest = hashlib.sha1(response.read()).hexdigest()
+        except urllib.error.URLError:
+            digest = "unreachable"
+        by_hash.setdefault(digest, []).append(attributes)
+    dropped = []
+    for digest, group in by_hash.items():
+        if digest == "unreachable" or len(group) >= 3:
+            for attributes in group:
+                attributes["image"] = ""
+                dropped.append(attributes["number"])
+    return sorted(dropped)
+
+
 def release_ref(release_id):
     return {"type": "release", "id": f"/releases/{LANGUAGE}/{release_id}"}
 
@@ -272,6 +303,8 @@ def main():
         for ref in release["data"]["relationships"]["cards"]["data"]:
             members.setdefault(ref["id"], []).append(release_id)
 
+    no_art = drop_stand_in_images(cards.values(), args.user_agent)
+
     limits = config.get("limits", {})
     for card_id, card in cards.items():
         data = card["data"]
@@ -335,6 +368,8 @@ def main():
     print(f"releases: {len(order)} ({len(deck_cards)} Alysion decks)")
     print(f"cards: {len(cards)} ({converted} converted from digimoncard.io)")
     print(f"limited: {', '.join(f'{k} x{v}' for k, v in limits.items())}")
+    if no_art:
+        print(f"no art on digimoncard.io yet ({len(no_art)}): {', '.join(no_art)}")
     print(f"dump: alysion/bulk-data/{dump_name} ({os.path.getsize(dump_path) / 1e6:.1f} MB)")
 
 

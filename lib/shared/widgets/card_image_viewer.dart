@@ -213,17 +213,23 @@ class _ZoomableImageState extends State<_ZoomableImage>
         child: Center(
           child: Padding(
             padding: const EdgeInsets.all(12),
-            child: CachedNetworkImage(
-              imageUrl: widget.url,
-              fit: BoxFit.contain,
-              placeholder: (context, _) =>
-                  const Center(child: CircularProgressIndicator()),
-              errorWidget: (context, _, _) => const Icon(
-                Icons.image_not_supported_outlined,
-                color: Colors.white54,
-                size: 40,
-              ),
-            ),
+            child: widget.url.isEmpty
+                ? const Icon(
+                    Icons.image_not_supported_outlined,
+                    color: Colors.white54,
+                    size: 40,
+                  )
+                : CachedNetworkImage(
+                    imageUrl: widget.url,
+                    fit: BoxFit.contain,
+                    placeholder: (context, _) =>
+                        const Center(child: CircularProgressIndicator()),
+                    errorWidget: (context, _, _) => const Icon(
+                      Icons.image_not_supported_outlined,
+                      color: Colors.white54,
+                      size: 40,
+                    ),
+                  ),
           ),
         ),
       ),

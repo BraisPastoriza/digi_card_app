@@ -86,14 +86,20 @@ class CardThumbnail extends ConsumerWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          CachedNetworkImage(
-            imageUrl: card.imageUrl,
-            fit: fit,
-            fadeInDuration: const Duration(milliseconds: 150),
-            placeholder: (context, _) => _Placeholder(card: card),
-            errorWidget: (context, _, _) =>
-                _Placeholder(card: card, failed: true),
-          ),
+          // A card can be published before its art (an Alysion deck card
+          // digimoncard.io has no image for yet): it comes with no URL and is
+          // drawn as a missing image rather than asked for.
+          if (card.imageUrl.isEmpty)
+            _Placeholder(card: card, failed: true, named: true)
+          else
+            CachedNetworkImage(
+              imageUrl: card.imageUrl,
+              fit: fit,
+              fadeInDuration: const Duration(milliseconds: 150),
+              placeholder: (context, _) => _Placeholder(card: card),
+              errorWidget: (context, _, _) =>
+                  _Placeholder(card: card, failed: true),
+            ),
           if (showColorEdge)
             Positioned(
               left: 0,
@@ -220,10 +226,18 @@ class _PairBadge extends StatelessWidget {
 }
 
 class _Placeholder extends StatelessWidget {
-  const _Placeholder({required this.card, this.failed = false});
+  const _Placeholder({
+    required this.card,
+    this.failed = false,
+    this.named = false,
+  });
 
   final DigimonCard card;
   final bool failed;
+
+  /// Names the card under the icon. For a card with no art at all: a grid of
+  /// them would otherwise be identical tiles.
+  final bool named;
 
   @override
   Widget build(BuildContext context) {
@@ -246,10 +260,30 @@ class _Placeholder extends StatelessWidget {
       ),
       child: Center(
         child: failed
-            ? Icon(
-                Icons.image_not_supported_outlined,
-                size: 20,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.image_not_supported_outlined,
+                    size: 20,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                  if (named)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(6, 6, 6, 0),
+                      child: Text(
+                        '${card.name}\n${card.number}',
+                        textAlign: TextAlign.center,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                ],
               )
             : Padding(
                 padding: const EdgeInsets.all(6),
