@@ -46,6 +46,19 @@ abstract final class AppTheme {
     );
 
     return base.copyWith(
+      // Android's default, PredictiveBackPageTransitionsBuilder, gives every
+      // page that is on top of *its own* navigator a say in a back gesture,
+      // and Flutter commits the gesture on all of them. A card is pushed on
+      // the root navigator over the tab shell, while the set it was opened
+      // from is on top of the library tab's navigator: both took the gesture,
+      // both popped, and the user landed on the list of sets. The same
+      // transition without the predictive part sends the gesture through the
+      // router like the back arrow, which pops exactly one page.
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+        },
+      ),
       appBarTheme: const AppBarTheme(
         backgroundColor: AppSurfaces.background,
         surfaceTintColor: Colors.transparent,
