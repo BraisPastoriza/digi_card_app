@@ -54,7 +54,10 @@ void main() {
       final service = CardSyncService(
         db,
         HeroiApi(dio: Dio()..httpClientAdapter = primary),
-        DigimonCardIoApi(dio: Dio()..httpClientAdapter = _RecordingAdapter()),
+        DigimonCardIoApi(
+          dio: Dio()..httpClientAdapter = _RecordingAdapter(),
+          minInterval: Duration.zero,
+        ),
       );
 
       final container = ProviderContainer(

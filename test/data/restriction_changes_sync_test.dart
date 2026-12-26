@@ -116,6 +116,7 @@ void main() {
       HeroiApi(dio: primary),
       DigimonCardIoApi(
         dio: Dio()..httpClientAdapter = _RoutedAdapter((_) => <Object>[]),
+        minInterval: Duration.zero,
       ),
     );
   });

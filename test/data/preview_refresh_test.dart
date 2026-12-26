@@ -87,7 +87,7 @@ void main() {
     service = CardSyncService(
       db,
       HeroiApi(dio: Dio()),
-      DigimonCardIoApi(dio: dio),
+      DigimonCardIoApi(dio: dio, minInterval: Duration.zero),
     );
 
     // A published set with a card in it, and the preview set holding one card
