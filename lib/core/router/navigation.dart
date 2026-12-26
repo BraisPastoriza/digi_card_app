@@ -64,7 +64,9 @@ extension AppForwardNavigation on BuildContext {
   /// impatience rather than intent, and a slow phone stretches that out.
   static const _duplicateWindow = Duration(seconds: 2);
 
-  void pushOnce(String location) {
+  /// [extra] rides along to the new page as go_router's `extra`, e.g. the
+  /// cards a card detail page can swipe through.
+  void pushOnce(String location, {Object? extra}) {
     final now = DateTime.now();
     final last = _lastPush;
     if (last != null) {
@@ -74,7 +76,7 @@ extension AppForwardNavigation on BuildContext {
     }
     _lastPush = (location: location, at: now);
 
-    GoRouter.of(this).push(location);
+    GoRouter.of(this).push(location, extra: extra);
   }
 }
 

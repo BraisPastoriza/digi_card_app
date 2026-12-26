@@ -50,8 +50,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       // whichever tab the user came from.
       GoRoute(
         path: '/card/:number',
-        builder: (_, state) =>
-            CardDetailScreen(number: state.pathParameters['number']!),
+        builder: (_, state) => CardDetailScreen(
+          number: state.pathParameters['number']!,
+          // Present when opened from a list that can be swiped through; a
+          // card opened from a deck, a link or a restored session has none.
+          sequence: state.extra is CardSequence
+              ? state.extra! as CardSequence
+              : null,
+        ),
       ),
 
       StatefulShellRoute.indexedStack(

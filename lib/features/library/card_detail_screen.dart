@@ -19,34 +19,94 @@ import '../deckbuilder/widgets/add_to_deck_sheet.dart';
 import '../deckbuilder/widgets/add_to_staple_sheet.dart';
 import 'library_providers.dart';
 
+/// The cards a detail page can move between by swiping: the card numbers of
+/// the list it was opened from, in the order that list showed them.
+class CardSequence {
+  CardSequence(Iterable<String> numbers) : numbers = numbers.toSet().toList();
+
+  /// One entry per card: a list showing alternate arts repeats a number, and
+  /// every printing of a card is already on its own page.
+  final List<String> numbers;
+}
+
 /// Everything the card database knows about one card, including its alternate
 /// arts, rulings, errata and restriction status.
-class CardDetailScreen extends ConsumerWidget {
-  const CardDetailScreen({super.key, required this.number});
+///
+/// Opened from an expansion it also pages, sideways, through that
+/// expansion's cards in the order they were shown. The alternate-art carousel
+/// at the top keeps its own sideways swipe: the page only turns when the swipe
+/// starts below it.
+class CardDetailScreen extends StatefulWidget {
+  const CardDetailScreen({super.key, required this.number, this.sequence});
 
   /// Card number, so every printing of the card opens the same screen.
+  final String number;
+
+  final CardSequence? sequence;
+
+  @override
+  State<CardDetailScreen> createState() => _CardDetailScreenState();
+}
+
+class _CardDetailScreenState extends State<CardDetailScreen> {
+  late final List<String>? _numbers = _pageable();
+  late final PageController? _controller = _numbers == null
+      ? null
+      : PageController(initialPage: _numbers.indexOf(widget.number));
+
+  List<String>? _pageable() {
+    final numbers = widget.sequence?.numbers;
+    if (numbers == null || numbers.length < 2) return null;
+    return numbers.contains(widget.number) ? numbers : null;
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final numbers = _numbers;
+    return Scaffold(
+      body: numbers == null
+          ? _CardPage(number: widget.number)
+          : PageView.builder(
+              controller: _controller,
+              itemCount: numbers.length,
+              itemBuilder: (context, index) => _CardPage(
+                key: ValueKey(numbers[index]),
+                number: numbers[index],
+              ),
+            ),
+    );
+  }
+}
+
+class _CardPage extends ConsumerWidget {
+  const _CardPage({super.key, required this.number});
+
   final String number;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final printings = ref.watch(cardPrintingsProvider(number));
 
-    return Scaffold(
-      body: printings.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => EmptyState(
-          icon: Icons.error_outline,
-          title: context.l10n.cardLoadError,
-          message: '$error',
-        ),
-        data: (printings) => printings.isEmpty
-            ? EmptyState(
-                icon: Icons.help_outline,
-                title: context.l10n.cardNotFound,
-                message: context.l10n.cardNotFoundMessage,
-              )
-            : _CardDetailView(printings: printings),
+    return printings.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, _) => EmptyState(
+        icon: Icons.error_outline,
+        title: context.l10n.cardLoadError,
+        message: '$error',
       ),
+      data: (printings) => printings.isEmpty
+          ? EmptyState(
+              icon: Icons.help_outline,
+              title: context.l10n.cardNotFound,
+              message: context.l10n.cardNotFoundMessage,
+            )
+          : _CardDetailView(printings: printings),
     );
   }
 }

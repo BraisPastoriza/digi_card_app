@@ -10,6 +10,7 @@ import '../../domain/models/card_enums.dart';
 import '../../domain/models/card_filter.dart';
 import '../../domain/models/card_release.dart';
 import '../../shared/widgets/common.dart';
+import 'card_detail_screen.dart';
 import 'library_providers.dart';
 import 'preview_providers.dart';
 import 'widgets/active_facets_bar.dart';
@@ -241,8 +242,10 @@ class _ReleaseCardsScreenState extends ConsumerState<ReleaseCardsScreen> {
               : [
                   SliverCardGrid(
                     cards: cards,
-                    onCardTap: (card) =>
-                        context.pushOnce('/card/${card.number}'),
+                    onCardTap: (card) => context.pushOnce(
+                      '/card/${card.number}',
+                      extra: CardSequence(cards.map((c) => c.number)),
+                    ),
                   ),
                 ],
         ),
