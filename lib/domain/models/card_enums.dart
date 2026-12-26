@@ -171,9 +171,6 @@ enum LimitationType {
 /// Grouping used by the library's expansion list. Derived from the release id
 /// because the API's own `genre` field does not separate BT/EX/ST/AD/LM.
 enum ReleaseGroup {
-  /// Digimon Alysion's own decks (`BD`, `SD`, `ED` numbers). Only the
-  /// Alysion game has any, and there they lead the list.
-  alysion('Alysion Decks'),
   booster('Booster Packs'),
   ex('EX Boosters'),
   starter('Starter Decks'),

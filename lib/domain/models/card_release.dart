@@ -295,10 +295,10 @@ ReleaseGroup classifyRelease(String id) {
   final slug = id.toLowerCase();
   if (slug == allPromosReleaseId) return ReleaseGroup.promo;
   if (slug == allLimitedReleaseId) return ReleaseGroup.limited;
-  if (slug.startsWith('bd-') ||
-      slug.startsWith('sd-') ||
-      slug.startsWith('ed-')) {
-    return ReleaseGroup.alysion;
+  // Digimon Alysion's boosters (BD) and starter decks (SD, ED).
+  if (slug.startsWith('bd-')) return ReleaseGroup.booster;
+  if (slug.startsWith('sd-') || slug.startsWith('ed-')) {
+    return ReleaseGroup.starter;
   }
   if (slug.startsWith('bt')) return ReleaseGroup.booster;
   if (slug.startsWith('ex')) return ReleaseGroup.ex;

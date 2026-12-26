@@ -964,12 +964,6 @@ abstract class AppLocalizations {
   /// **'Resurgence Boosters'**
   String get releaseGroupResurgence;
 
-  /// No description provided for @releaseGroupAlysion.
-  ///
-  /// In en, this message translates to:
-  /// **'Alysion Decks'**
-  String get releaseGroupAlysion;
-
   /// No description provided for @releaseGroupPromo.
   ///
   /// In en, this message translates to:

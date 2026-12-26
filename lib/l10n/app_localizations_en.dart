@@ -550,9 +550,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get releaseGroupResurgence => 'Resurgence Boosters';
 
   @override
-  String get releaseGroupAlysion => 'Alysion Decks';
-
-  @override
   String get releaseGroupPromo => 'Promotional Cards';
 
   @override

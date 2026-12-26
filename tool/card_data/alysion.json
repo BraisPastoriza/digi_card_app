@@ -18,14 +18,26 @@
     "st-07",
     "st-08"
   ],
+  "_decksComment": "Alysion's own products by number prefix, and the genre each is filed under: BD boosters sit with the boosters, SD and ED decks with the starter decks.",
   "decks": {
-    "BD": "Alysion Booster",
-    "SD": "Alysion Story Deck",
-    "ED": "Alysion Entry Deck"
+    "BD": "Booster Pack",
+    "SD": "Starter Deck",
+    "ED": "Starter Deck"
   },
+  "_deckNamesComment": "A BD booster carries its BT's name. Products not named here are titled after their genre, e.g. STARTER DECK [SD-01].",
   "deckNames": {
-    "BD-01": "NEW EVOLUTION"
+    "BD-01": "NEW EVOLUTION",
+    "BD-02": "ULTIMATE POWER",
+    "BD-03": "UNION IMPACT",
+    "BD-04": "GREAT LEGEND",
+    "BD-05": "BATTLE OF OMNI"
   },
+  "_skipComment": "Products left out of the app entirely, with the cards only they hold.",
+  "skip": [
+    "BD-06",
+    "SD-03",
+    "ED-01"
+  ],
   "_limitsDateComment": "The date the limits are recorded under. Fixed rather than the build date, so a rebuild is not read by the app as a change to the restrictions.",
   "limitsDate": "2026-11-25",
   "limits": {

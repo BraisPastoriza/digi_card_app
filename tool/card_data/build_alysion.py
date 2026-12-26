@@ -226,8 +226,11 @@ def main():
                 break
             release_id = f"{prefix.lower()}-{n:02d}"
             product = f"{prefix}-{n:02d}"
-            name = config.get("deckNames", {}).get(product)
-            title = f"{name} [{product}]" if name else f"{label} [{product}]"
+            if product in config.get("skip", []):
+                print(f"{release_id}: skipped")
+                continue
+            name = config.get("deckNames", {}).get(product) or label.upper()
+            title = f"{name} [{product}]"
             documents = []
             for row in sorted({r["id"]: r for r in rows}.values(), key=lambda r: r["id"]):
                 known = base_printing.get(text(row["id"]))

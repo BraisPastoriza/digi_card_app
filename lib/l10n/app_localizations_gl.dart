@@ -553,9 +553,6 @@ class AppLocalizationsGl extends AppLocalizations {
   String get releaseGroupResurgence => 'Boosters Resurgence';
 
   @override
-  String get releaseGroupAlysion => 'Mazos de Alysion';
-
-  @override
   String get releaseGroupPromo => 'Cartas promocionais';
 
   @override
