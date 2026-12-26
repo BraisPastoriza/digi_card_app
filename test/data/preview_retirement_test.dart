@@ -162,7 +162,7 @@ void main() {
     service = CardSyncService(
       db,
       HeroiApi(dio: primary),
-      DigimonCardIoApi(dio: secondary),
+      DigimonCardIoApi(dio: secondary, minInterval: Duration.zero),
     );
   });
 
@@ -247,6 +247,38 @@ void main() {
         'https://images.heroi.cc/cards/en/P-247.webp',
         reason: 'the published promo keeps the primary source data',
       );
+    },
+  );
+
+  test(
+    'a card shared by two preview sets is stored once and linked to both',
+    () async {
+      // Starter decks ST-25 and ST-26 both carry the ED01- cards, and the
+      // secondary source lists them under each deck. Storing the card once
+      // per deck broke the very first sync of a fresh install.
+      Map<String, Object> row(String id, String name, String deck) => {
+        'id': id,
+        'name': name,
+        'type': 'Option',
+        'color': 'Red',
+        'set_name': [deck],
+      };
+      otherPacks['EX-14'] = [
+        row('EX14-001', 'Gigimon', 'EX-14: EXTRA BOOSTER MALEVOLENT VII'),
+        row('ED01-09', 'Bond of Rubies', 'EX-14: EXTRA BOOSTER MALEVOLENT VII'),
+      ];
+      otherPacks['EX-15'] = [
+        row('EX15-001', 'Agumon', 'EX-15: EXTRA BOOSTER NEXT XV'),
+        row('ED01-09', 'Bond of Rubies', 'EX-15: EXTRA BOOSTER NEXT XV'),
+      ];
+
+      final progress = await service.sync(force: true).toList();
+      expect(progress.last.stage, SyncStage.complete);
+
+      final links = await (db.select(
+        db.cardReleaseLinks,
+      )..where((l) => l.cardId.equals('ED01-09'))).get();
+      expect(links.map((l) => l.releaseId), containsAll(['ex-14', 'ex-15']));
     },
   );
 

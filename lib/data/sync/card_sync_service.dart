@@ -259,6 +259,10 @@ class CardSyncService {
 
     final cards = <ParsedCard>[];
     final details = <ReleaseDetail>[];
+    // Grows as preview sets are added: two starter decks can carry the same
+    // card (ST-25 and ST-26 share the ED01- cards), and storing it once per
+    // set fails the whole sync on the database's unique card id.
+    final stored = {...knownNumbers};
 
     void add(PreviewRelease preview, List<Map<String, dynamic>> rows) {
       final parsed = parseDigimonCardIoPack(rows, preview);
@@ -269,7 +273,7 @@ class CardSyncService {
       // artwork. Only what is genuinely new gets stored; the reprints are
       // linked to the pack through the release detail below, so the pack
       // still lists its full contents.
-      cards.addAll(parsed.where((card) => !knownNumbers.contains(card.number)));
+      cards.addAll(parsed.where((card) => stored.add(card.number)));
       details.add(
         ReleaseDetail(
           id: preview.id,
