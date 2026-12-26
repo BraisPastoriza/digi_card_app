@@ -17,6 +17,9 @@ Two things a local build gets wrong are put right on the way:
 * Production serves images for the cards it has. Cards it does not have yet
   get the locally built image, copied under --out/images and linked from
   --base; the rest keep production's URL.
+* The documents' own `links` name the local API; they are pointed at the
+  production API instead, as in Heroicc's dumps. The app does not follow
+  them.
 
 Standard library only; run it with `python3 -I`.
 """
@@ -111,10 +114,22 @@ class Images:
         return f"{self.base}/images{stem}.png"
 
 
-def write_json(path, document):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(document, f, ensure_ascii=False, separators=(",", ":"))
+class Writer:
+    """Writes documents with the local API's origin swapped for production's
+    in their links."""
+
+    def __init__(self, local_origin, prod_origin):
+        self.local_origin = local_origin.rstrip("/")
+        self.prod_origin = prod_origin.rstrip("/")
+
+    def dumps(self, document):
+        text = json.dumps(document, ensure_ascii=False, separators=(",", ":"))
+        return text.replace(self.local_origin + "/", self.prod_origin + "/")
+
+    def write(self, path, document):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(self.dumps(document))
 
 
 def main():
@@ -186,16 +201,17 @@ def main():
         {"type": "release", "id": f"/releases/{LANGUAGE}/{rid}"} for rid in order
     ]
 
+    writer = Writer(args.api, args.prod)
     now = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0)
     dump_name = f"{LANGUAGE}-{now:%Y-%m-%d-%H%M%S}.json"
     dump_path = os.path.join(args.out, "bulk-data", dump_name)
     os.makedirs(os.path.dirname(dump_path))
     with open(dump_path, "w", encoding="utf-8") as f:
         f.write("[\n")
-        f.write(",\n".join(json.dumps(card, ensure_ascii=False) for card in cards.values()))
+        f.write(",\n".join(writer.dumps(card) for card in cards.values()))
         f.write("\n]\n")
 
-    write_json(
+    writer.write(
         os.path.join(args.out, "bulk-data.json"),
         {
             "data": [
@@ -215,9 +231,9 @@ def main():
             "links": {"self": f"{base}/bulk-data.json"},
         },
     )
-    write_json(os.path.join(args.out, "releases", f"{LANGUAGE}.json"), local_language)
+    writer.write(os.path.join(args.out, "releases", f"{LANGUAGE}.json"), local_language)
     for rid in order:
-        write_json(os.path.join(args.out, "releases", LANGUAGE, f"{rid}.json"), releases[rid])
+        writer.write(os.path.join(args.out, "releases", LANGUAGE, f"{rid}.json"), releases[rid])
     open(os.path.join(args.out, ".nojekyll"), "w").close()
 
     print(f"cards: {len(local_dump)} local + {len(carried_cards)} from production = {len(cards)}")
