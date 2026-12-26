@@ -222,19 +222,24 @@ class _SyncError extends StatelessWidget {
     return Column(
       children: [
         Container(
-          padding: const EdgeInsets.all(14),
+          // A technical message can run to a whole SQL statement; capped and
+          // scrollable so it cannot push the retry button off the screen.
+          constraints: const BoxConstraints(maxHeight: 280),
           decoration: BoxDecoration(
             color: AppSurfaces.surfaceHigh,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: AppSurfaces.outline),
           ),
-          child: Text(
-            _describe(context, error),
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
-              height: 1.45,
-              color: scheme.onSurfaceVariant,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(14),
+            child: SelectableText(
+              _describe(context, error),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13,
+                height: 1.45,
+                color: scheme.onSurfaceVariant,
+              ),
             ),
           ),
         ),
@@ -266,10 +271,10 @@ class _SyncError extends StatelessWidget {
 /// Puts the numbers a stage reports into words.
 String _detail(BuildContext context, SyncDetail? detail) => switch (detail) {
   null => '',
-  ExpansionsFetched(:final completed, :final total) => context.l10n
-      .syncDetailExpansions(completed, total),
-  BytesDownloaded(:final received, :final total) => context.l10n
-      .syncDetailMegabytes(_megabytes(received), _megabytes(total)),
+  ExpansionsFetched(:final completed, :final total) =>
+    context.l10n.syncDetailExpansions(completed, total),
+  BytesDownloaded(:final received, :final total) =>
+    context.l10n.syncDetailMegabytes(_megabytes(received), _megabytes(total)),
   CardsStored(:final count) => context.l10n.syncDetailCards(count),
   PreviewPackFetched(:final pack) => context.l10n.syncDetailPreview(pack),
 };
