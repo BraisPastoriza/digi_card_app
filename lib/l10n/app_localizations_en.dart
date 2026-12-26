@@ -1912,4 +1912,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gameAlysionDetail => 'Its own card pool, decks and restrictions';
+
+  @override
+  String get cardOpenCardmarket => 'Search on Cardmarket';
+
+  @override
+  String get cardmarketOpenFailed =>
+      'Could not open Cardmarket. Is there a browser on this device?';
 }

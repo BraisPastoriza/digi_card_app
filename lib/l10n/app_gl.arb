@@ -484,5 +484,7 @@
   "gameSwitchTitle": "Xogo",
   "gameSwitchSubtitle": "Cada xogo ten as súas propias expansións, cartas, banlist, mazos e listas de staples. Ao cambiar, o do outro xogo queda exactamente como estaba.",
   "gameClassicDetail": "O xogo de cartas de mesa",
-  "gameAlysionDetail": "O seu propio pool de cartas, mazos e restricións"
+  "gameAlysionDetail": "O seu propio pool de cartas, mazos e restricións",
+  "cardOpenCardmarket": "Buscar en Cardmarket",
+  "cardmarketOpenFailed": "Non se puido abrir Cardmarket. Hai un navegador neste dispositivo?"
 }

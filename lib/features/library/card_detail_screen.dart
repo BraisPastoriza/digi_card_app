@@ -1,7 +1,10 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/game_mode.dart';
+import '../../core/links/cardmarket.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/digimon_colors.dart';
@@ -159,6 +162,7 @@ class _CardDetailViewState extends State<_CardDetailView> {
               onPressed: () => showAddToDeckSheet(context, _card),
               icon: const Icon(Icons.add_box_outlined),
             ),
+            _CardmarketButton(number: _card.number),
           ],
         ),
         if (card.releaseIds.any(mayBePreview))
@@ -1167,6 +1171,40 @@ class _PreviewCardNotice extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Opens Cardmarket's listings for the card in the browser. Tabletop cards
+/// only: Alysion's are not sold there.
+class _CardmarketButton extends ConsumerWidget {
+  const _CardmarketButton({required this.number});
+
+  final String number;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(gameModeProvider) != GameMode.classic) {
+      return const SizedBox.shrink();
+    }
+    return IconButton(
+      tooltip: context.l10n.cardOpenCardmarket,
+      icon: const Icon(Icons.storefront_outlined),
+      onPressed: () async {
+        final messenger = ScaffoldMessenger.of(context);
+        final failed = context.l10n.cardmarketOpenFailed;
+        final uri = cardmarketSearchUri(
+          number,
+          Localizations.localeOf(context),
+        );
+        final opened = await launchUrl(
+          uri,
+          mode: LaunchMode.externalApplication,
+        ).catchError((_) => false);
+        if (!opened) {
+          messenger.showSnackBar(SnackBar(content: Text(failed)));
+        }
+      },
     );
   }
 }

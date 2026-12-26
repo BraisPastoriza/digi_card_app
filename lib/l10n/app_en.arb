@@ -1554,5 +1554,7 @@
   "gameSwitchTitle": "Game",
   "gameSwitchSubtitle": "Each game has its own expansions, cards, banlist, decks and staple lists. Switching leaves the other game's exactly as it was.",
   "gameClassicDetail": "The tabletop card game",
-  "gameAlysionDetail": "Its own card pool, decks and restrictions"
+  "gameAlysionDetail": "Its own card pool, decks and restrictions",
+  "cardOpenCardmarket": "Search on Cardmarket",
+  "cardmarketOpenFailed": "Could not open Cardmarket. Is there a browser on this device?"
 }

@@ -1924,4 +1924,11 @@ class AppLocalizationsGl extends AppLocalizations {
   @override
   String get gameAlysionDetail =>
       'O seu propio pool de cartas, mazos e restricións';
+
+  @override
+  String get cardOpenCardmarket => 'Buscar en Cardmarket';
+
+  @override
+  String get cardmarketOpenFailed =>
+      'Non se puido abrir Cardmarket. Hai un navegador neste dispositivo?';
 }

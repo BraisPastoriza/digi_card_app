@@ -3025,6 +3025,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Its own card pool, decks and restrictions'**
   String get gameAlysionDetail;
+
+  /// No description provided for @cardOpenCardmarket.
+  ///
+  /// In en, this message translates to:
+  /// **'Search on Cardmarket'**
+  String get cardOpenCardmarket;
+
+  /// No description provided for @cardmarketOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open Cardmarket. Is there a browser on this device?'**
+  String get cardmarketOpenFailed;
 }
 
 class _AppLocalizationsDelegate
