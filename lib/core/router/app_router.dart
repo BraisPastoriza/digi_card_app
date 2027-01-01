@@ -7,6 +7,7 @@ import '../../features/deckbuilder/deck_export_screen.dart';
 import '../../features/deckbuilder/deck_import_screen.dart';
 import '../../features/deckbuilder/deck_screen.dart';
 import '../../features/deckbuilder/decks_screen.dart';
+import '../../features/deckbuilder/folder_screen.dart';
 import '../../features/deckbuilder/staple_card_picker_screen.dart';
 import '../../features/deckbuilder/staple_import_screen.dart';
 import '../../features/deckbuilder/staple_list_screen.dart';
@@ -122,6 +123,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                         ),
                       ),
                     ],
+                  ),
+                  GoRoute(
+                    path: 'folders/:folderId',
+                    builder: (_, state) => FolderScreen(
+                      folderId: int.parse(state.pathParameters['folderId']!),
+                    ),
                   ),
                   GoRoute(
                     path: ':deckId',

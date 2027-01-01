@@ -1151,6 +1151,86 @@ class AppLocalizationsEs extends AppLocalizations {
   String get deckDraft => 'Borrador';
 
   @override
+  String get folderNew => 'Nueva carpeta';
+
+  @override
+  String get folderNameLabel => 'Nombre de la carpeta';
+
+  @override
+  String get folderRename => 'Cambiar el nombre de la carpeta';
+
+  @override
+  String get folderDelete => 'Eliminar carpeta';
+
+  @override
+  String folderDeleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sus $count mazos se conservan y vuelven a la lista de mazos.',
+      one: 'Su mazo se conserva y vuelve a la lista de mazos.',
+      zero: 'La carpeta está vacía.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String folderDeckCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mazos',
+      one: '1 mazo',
+      zero: 'Sin mazos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get folderThumbnail => 'Miniatura de la carpeta';
+
+  @override
+  String get folderThumbnailSubtitle =>
+      'La carta que representa a esta carpeta en la lista.';
+
+  @override
+  String get folderThumbnailEmptyMessage =>
+      'Mete primero en esta carpeta un mazo con cartas.';
+
+  @override
+  String get folderEmptyTitle => 'Esta carpeta está vacía';
+
+  @override
+  String get folderEmptyMessage =>
+      'Trae mazos que ya tengas o empieza aquí uno nuevo.';
+
+  @override
+  String get folderAddDecks => 'Añadir mazos';
+
+  @override
+  String folderAddDecksCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Añadir $count mazos',
+      one: 'Añadir 1 mazo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get folderNothingToAdd => 'No hay mazos fuera de esta carpeta.';
+
+  @override
+  String get folderMoveTo => 'Mover a una carpeta';
+
+  @override
+  String get folderNone => 'Sin carpeta';
+
+  @override
+  String get folderNotFound => 'Carpeta no encontrada';
+
+  @override
   String get thumbnailTitle => 'Miniatura del mazo';
 
   @override

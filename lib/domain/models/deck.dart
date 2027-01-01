@@ -4,7 +4,7 @@ import 'card_enums.dart';
 import 'digimon_card.dart';
 
 /// A deck the user is building. The card list itself lives on its revisions;
-/// a deck is the folder that holds them plus the pointer to the one currently
+/// a deck is what holds them together, plus the pointer to the one currently
 /// being edited.
 class Deck {
   const Deck({
@@ -15,6 +15,7 @@ class Deck {
     this.description,
     this.activeRevisionId,
     this.thumbnailCardNumber,
+    this.folderId,
     this.revisions = const [],
   });
 
@@ -28,6 +29,9 @@ class Deck {
   /// pick its own; see [DeckComposition.thumbnailFor].
   final String? thumbnailCardNumber;
 
+  /// The [DeckFolder] the deck is filed in, or null when it is in none.
+  final int? folderId;
+
   /// The revision the editor opens and writes to.
   final int? activeRevisionId;
 
@@ -36,6 +40,22 @@ class Deck {
   DeckRevision? get activeRevision =>
       revisions.firstWhereOrNull((r) => r.id == activeRevisionId) ??
       revisions.firstOrNull;
+}
+
+/// A folder on the deck shelf, holding whichever decks name it as theirs.
+class DeckFolder {
+  const DeckFolder({
+    required this.id,
+    required this.name,
+    this.thumbnailCardNumber,
+  });
+
+  final int id;
+  final String name;
+
+  /// Card number the user pinned as the folder's picture. Null, or a card
+  /// none of its decks hold any more, leaves it to the folder's decks.
+  final String? thumbnailCardNumber;
 }
 
 /// One named iteration of a deck. Users branch a new revision from the active

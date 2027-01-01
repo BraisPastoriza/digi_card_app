@@ -22,23 +22,76 @@ Future<void> showDeckThumbnailSheet(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (context) =>
-        _DeckThumbnailSheet(deck: deck, revisionId: revisionId),
+    builder: (context) => Consumer(
+      builder: (context, ref, _) {
+        final composition = ref
+            .watch(compositionProvider(revisionId))
+            .valueOrNull;
+        return _ThumbnailSheet(
+          title: context.l10n.thumbnailTitle,
+          subtitle: context.l10n.thumbnailSubtitle,
+          emptyMessage: context.l10n.thumbnailEmptyMessage,
+          entries: composition?.allEntries ?? const [],
+          automatic: composition?.signatureCard,
+          pinned: deck.thumbnailCardNumber,
+          onChoose: (cardNumber) =>
+              ref.read(deckDaoProvider).setDeckThumbnail(deck.id, cardNumber),
+        );
+      },
+    ),
   );
 }
 
-class _DeckThumbnailSheet extends ConsumerWidget {
-  const _DeckThumbnailSheet({required this.deck, required this.revisionId});
+/// The same choice for a folder, out of the cards of every deck in it.
+Future<void> showFolderThumbnailSheet(BuildContext context, DeckFolder folder) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (context) => Consumer(
+      builder: (context, ref, _) => _ThumbnailSheet(
+        title: context.l10n.folderThumbnail,
+        subtitle: context.l10n.folderThumbnailSubtitle,
+        emptyMessage: context.l10n.folderThumbnailEmptyMessage,
+        entries:
+            ref.watch(folderEntriesProvider(folder.id)).valueOrNull ?? const [],
+        automatic: ref.watch(folderAutomaticThumbnailProvider(folder.id)),
+        pinned: folder.thumbnailCardNumber,
+        onChoose: (cardNumber) =>
+            ref.read(deckDaoProvider).setFolderThumbnail(folder.id, cardNumber),
+      ),
+    ),
+  );
+}
 
-  final Deck deck;
-  final int revisionId;
+class _ThumbnailSheet extends StatelessWidget {
+  const _ThumbnailSheet({
+    required this.title,
+    required this.subtitle,
+    required this.emptyMessage,
+    required this.entries,
+    required this.automatic,
+    required this.pinned,
+    required this.onChoose,
+  });
+
+  final String title;
+  final String subtitle;
+  final String emptyMessage;
+  final List<DeckEntry> entries;
+
+  /// What the automatic choice would show, so it can be named.
+  final DeckEntry? automatic;
+
+  /// Card number picked now, or null while the choice is automatic.
+  final String? pinned;
+
+  final Future<void> Function(String? cardNumber) onChoose;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final composition = ref.watch(compositionProvider(revisionId)).valueOrNull;
-    final entries = composition?.allEntries ?? const <DeckEntry>[];
-    final automatic = composition?.signatureCard;
+    final automatic = this.automatic;
 
     return DraggableScrollableSheet(
       expand: false,
@@ -52,7 +105,7 @@ class _DeckThumbnailSheet extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  context.l10n.thumbnailTitle,
+                  title,
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
@@ -60,7 +113,7 @@ class _DeckThumbnailSheet extends ConsumerWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  context.l10n.thumbnailSubtitle,
+                  subtitle,
                   style: TextStyle(
                     fontSize: 13,
                     color: scheme.onSurfaceVariant,
@@ -75,7 +128,7 @@ class _DeckThumbnailSheet extends ConsumerWidget {
               child: EmptyState(
                 icon: Icons.add_card,
                 title: context.l10n.thumbnailEmptyTitle,
-                message: context.l10n.thumbnailEmptyMessage,
+                message: emptyMessage,
               ),
             )
           else
@@ -87,9 +140,9 @@ class _DeckThumbnailSheet extends ConsumerWidget {
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                       child: OutlinedButton.icon(
-                        onPressed: () => _choose(context, ref, null),
+                        onPressed: () => _choose(context, null),
                         icon: Icon(
-                          deck.thumbnailCardNumber == null
+                          pinned == null
                               ? Icons.check_circle
                               : Icons.auto_awesome,
                           size: 18,
@@ -116,10 +169,9 @@ class _DeckThumbnailSheet extends ConsumerWidget {
                           ),
                       delegate: SliverChildBuilderDelegate((context, index) {
                         final entry = entries[index];
-                        final selected =
-                            deck.thumbnailCardNumber == entry.cardNumber;
+                        final selected = pinned == entry.cardNumber;
                         return GestureDetector(
-                          onTap: () => _choose(context, ref, entry.cardNumber),
+                          onTap: () => _choose(context, entry.cardNumber),
                           child: DecoratedBox(
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(10),
@@ -150,12 +202,8 @@ class _DeckThumbnailSheet extends ConsumerWidget {
     );
   }
 
-  Future<void> _choose(
-    BuildContext context,
-    WidgetRef ref,
-    String? cardNumber,
-  ) async {
-    await ref.read(deckDaoProvider).setDeckThumbnail(deck.id, cardNumber);
+  Future<void> _choose(BuildContext context, String? cardNumber) async {
+    await onChoose(cardNumber);
     if (context.mounted) Navigator.of(context).pop();
   }
 }

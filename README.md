@@ -56,6 +56,10 @@ is the only way to see how often the list actually opens the way it is meant
 to. The stats tab works the same question out exactly: the chance of holding
 each card, or each group, in the opening hand and on every turn after it.
 
+Decks can be filed in **folders**, each with a picture of its own: the card you
+pick from its decks, or the one its latest deck shows. Deleting a folder keeps
+the decks that were in it.
+
 A deck goes from one phone to another as a **QR code**, scanned with the
 camera or read from a saved image, and every deck and staple list can be
 **backed up** to a file and restored. When a card sync brings a new

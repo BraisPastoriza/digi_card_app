@@ -1150,6 +1150,87 @@ class AppLocalizationsGl extends AppLocalizations {
   String get deckDraft => 'Borrador';
 
   @override
+  String get folderNew => 'Novo cartafol';
+
+  @override
+  String get folderNameLabel => 'Nome do cartafol';
+
+  @override
+  String get folderRename => 'Cambiar o nome do cartafol';
+
+  @override
+  String get folderDelete => 'Eliminar cartafol';
+
+  @override
+  String folderDeleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'As súas $count barallas consérvanse e volven á lista de barallas.',
+      one: 'A súa baralla consérvase e volve á lista de barallas.',
+      zero: 'O cartafol está baleiro.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String folderDeckCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count barallas',
+      one: '1 baralla',
+      zero: 'Sen barallas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get folderThumbnail => 'Miniatura do cartafol';
+
+  @override
+  String get folderThumbnailSubtitle =>
+      'A carta que representa este cartafol na lista.';
+
+  @override
+  String get folderThumbnailEmptyMessage =>
+      'Mete primeiro neste cartafol unha baralla con cartas.';
+
+  @override
+  String get folderEmptyTitle => 'Este cartafol está baleiro';
+
+  @override
+  String get folderEmptyMessage =>
+      'Trae barallas que xa teñas ou comeza aquí unha nova.';
+
+  @override
+  String get folderAddDecks => 'Engadir barallas';
+
+  @override
+  String folderAddDecksCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Engadir $count barallas',
+      one: 'Engadir 1 baralla',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get folderNothingToAdd => 'Non hai barallas fóra deste cartafol.';
+
+  @override
+  String get folderMoveTo => 'Mover a un cartafol';
+
+  @override
+  String get folderNone => 'Sen cartafol';
+
+  @override
+  String get folderNotFound => 'Cartafol non atopado';
+
+  @override
   String get thumbnailTitle => 'Miniatura da baralla';
 
   @override

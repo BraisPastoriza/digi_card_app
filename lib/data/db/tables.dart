@@ -171,7 +171,19 @@ class CardReleaseLinks extends Table {
   Set<Column> get primaryKey => {cardId, releaseId};
 }
 
-/// A deck: a named folder holding revisions.
+/// A folder of decks on the deck shelf. One level only: a folder holds decks,
+/// never other folders.
+@DataClassName('DeckFolderRow')
+class DeckFolders extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()();
+
+  /// Card number the user pinned as the folder's picture. Null lets the
+  /// folder borrow the picture of its most recently edited deck.
+  TextColumn get thumbnailCardNumber => text().nullable()();
+}
+
+/// A deck: a named set of revisions.
 @DataClassName('DeckRow')
 class Decks extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -182,6 +194,14 @@ class Decks extends Table {
   /// Card number the user pinned as the deck's picture in the deck list.
   /// Null lets the deck stand for itself with its biggest Digimon.
   TextColumn get thumbnailCardNumber => text().nullable()();
+
+  /// The folder the deck is filed in, or null for one loose on the shelf.
+  /// Deleting a folder lets go of its decks rather than taking them with it.
+  IntColumn get folderId => integer().nullable().references(
+    DeckFolders,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
 
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();

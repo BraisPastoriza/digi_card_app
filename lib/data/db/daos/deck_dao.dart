@@ -8,7 +8,7 @@ import '../tables.dart';
 
 part 'deck_dao.g.dart';
 
-@DriftAccessor(tables: [Decks, DeckRevisions, DeckEntries, Cards])
+@DriftAccessor(tables: [DeckFolders, Decks, DeckRevisions, DeckEntries, Cards])
 class DeckDao extends DatabaseAccessor<AppDatabase> with _$DeckDaoMixin {
   DeckDao(super.db);
 
@@ -98,6 +98,7 @@ class DeckDao extends DatabaseAccessor<AppDatabase> with _$DeckDaoMixin {
   Future<int> createDeck({
     String? name,
     String? description,
+    int? folderId,
     String firstRevisionName = 'v1',
   }) async {
     final deckName = name ?? await nextDefaultDeckName();
@@ -107,6 +108,7 @@ class DeckDao extends DatabaseAccessor<AppDatabase> with _$DeckDaoMixin {
         DecksCompanion.insert(
           name: deckName,
           description: Value(description),
+          folderId: Value(folderId),
           createdAt: now,
           updatedAt: now,
         ),
@@ -167,6 +169,77 @@ class DeckDao extends DatabaseAccessor<AppDatabase> with _$DeckDaoMixin {
         thumbnailCardNumber: Value(cardNumber),
         updatedAt: Value(DateTime.now()),
       ),
+    );
+  }
+
+  /// Every folder, by name.
+  Stream<List<DeckFolder>> watchFolders() => select(deckFolders).watch().map(
+    (rows) => [
+      for (final row in rows)
+        DeckFolder(
+          id: row.id,
+          name: row.name,
+          thumbnailCardNumber: row.thumbnailCardNumber,
+        ),
+    ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase())),
+  );
+
+  /// The cards in the active revisions of a folder's decks, each card once,
+  /// starting with the most recently edited deck's.
+  Stream<List<DeckEntry>> watchFolderEntries(int folderId) {
+    final query =
+        select(deckEntries).join([
+            innerJoin(
+              decks,
+              decks.activeRevisionId.equalsExp(deckEntries.revisionId),
+            ),
+          ])
+          ..where(decks.folderId.equals(folderId))
+          ..orderBy([OrderingTerm.desc(decks.updatedAt)]);
+    return query.watch().asyncMap((rows) {
+      final byNumber = <String, DeckEntryRow>{};
+      for (final row in rows) {
+        final entry = row.readTable(deckEntries);
+        byNumber.putIfAbsent(entry.cardNumber, () => entry);
+      }
+      return _resolveEntries(byNumber.values.toList());
+    });
+  }
+
+  Future<int> createFolder(String name) =>
+      into(deckFolders).insert(DeckFoldersCompanion.insert(name: name));
+
+  Future<void> renameFolder(int folderId, String name) async {
+    await (update(deckFolders)..where((f) => f.id.equals(folderId))).write(
+      DeckFoldersCompanion(name: Value(name)),
+    );
+  }
+
+  /// Pins the card whose art stands for the folder. Null hands the choice
+  /// back to the folder's decks.
+  Future<void> setFolderThumbnail(int folderId, String? cardNumber) async {
+    await (update(deckFolders)..where((f) => f.id.equals(folderId))).write(
+      DeckFoldersCompanion(thumbnailCardNumber: Value(cardNumber)),
+    );
+  }
+
+  /// Deletes a folder. Its decks stay, loose on the shelf.
+  Future<void> deleteFolder(int folderId) async {
+    await transaction(() async {
+      // The foreign key would do this too, but drift only tells the streams
+      // watching the decks about writes it made itself.
+      await (update(decks)..where((d) => d.folderId.equals(folderId))).write(
+        const DecksCompanion(folderId: Value(null)),
+      );
+      await (delete(deckFolders)..where((f) => f.id.equals(folderId))).go();
+    });
+  }
+
+  /// Files decks in a folder, or takes them out of theirs when [folderId] is
+  /// null. Not an edit to the decks, so they keep their place in the order.
+  Future<void> moveDecks(Iterable<int> deckIds, int? folderId) async {
+    await (update(decks)..where((d) => d.id.isIn(deckIds))).write(
+      DecksCompanion(folderId: Value(folderId)),
     );
   }
 
@@ -561,6 +634,7 @@ class DeckDao extends DatabaseAccessor<AppDatabase> with _$DeckDaoMixin {
     name: row.name,
     description: row.description,
     thumbnailCardNumber: row.thumbnailCardNumber,
+    folderId: row.folderId,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
     activeRevisionId: row.activeRevisionId,

@@ -4,6 +4,7 @@ part of 'deck_dao.dart';
 
 // ignore_for_file: type=lint
 mixin _$DeckDaoMixin on DatabaseAccessor<AppDatabase> {
+  $DeckFoldersTable get deckFolders => attachedDatabase.deckFolders;
   $DecksTable get decks => attachedDatabase.decks;
   $DeckRevisionsTable get deckRevisions => attachedDatabase.deckRevisions;
   $DeckEntriesTable get deckEntries => attachedDatabase.deckEntries;
@@ -14,6 +15,8 @@ mixin _$DeckDaoMixin on DatabaseAccessor<AppDatabase> {
 class DeckDaoManager {
   final _$DeckDaoMixin _db;
   DeckDaoManager(this._db);
+  $$DeckFoldersTableTableManager get deckFolders =>
+      $$DeckFoldersTableTableManager(_db.attachedDatabase, _db.deckFolders);
   $$DecksTableTableManager get decks =>
       $$DecksTableTableManager(_db.attachedDatabase, _db.decks);
   $$DeckRevisionsTableTableManager get deckRevisions =>

@@ -1146,6 +1146,86 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deckDraft => 'Draft';
 
   @override
+  String get folderNew => 'New folder';
+
+  @override
+  String get folderNameLabel => 'Folder name';
+
+  @override
+  String get folderRename => 'Rename folder';
+
+  @override
+  String get folderDelete => 'Delete folder';
+
+  @override
+  String folderDeleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The $count decks in it are kept and go back to the deck list.',
+      one: 'The deck in it is kept and goes back to the deck list.',
+      zero: 'The folder is empty.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String folderDeckCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count decks',
+      one: '1 deck',
+      zero: 'No decks',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get folderThumbnail => 'Folder thumbnail';
+
+  @override
+  String get folderThumbnailSubtitle =>
+      'The card that stands for this folder in the deck list.';
+
+  @override
+  String get folderThumbnailEmptyMessage =>
+      'Put a deck with cards in this folder first.';
+
+  @override
+  String get folderEmptyTitle => 'This folder is empty';
+
+  @override
+  String get folderEmptyMessage =>
+      'Bring in decks you already have, or start a new one here.';
+
+  @override
+  String get folderAddDecks => 'Add decks';
+
+  @override
+  String folderAddDecksCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count decks',
+      one: 'Add 1 deck',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get folderNothingToAdd => 'There are no decks outside this folder.';
+
+  @override
+  String get folderMoveTo => 'Move to folder';
+
+  @override
+  String get folderNone => 'No folder';
+
+  @override
+  String get folderNotFound => 'Folder not found';
+
+  @override
   String get thumbnailTitle => 'Deck thumbnail';
 
   @override

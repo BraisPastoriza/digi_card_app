@@ -25,6 +25,7 @@ const cardSearchTable = 'card_search';
     CardTraits,
     CardKeywords,
     CardReleaseLinks,
+    DeckFolders,
     Decks,
     DeckRevisions,
     DeckEntries,
@@ -49,7 +50,7 @@ class AppDatabase extends _$AppDatabase {
   final bool seedDefaultStaples;
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -90,6 +91,10 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 12) await m.addColumn(syncState, syncState.derivedVersion);
       if (from < 13) await m.createTable(restrictionChanges);
+      if (from < 14) {
+        await m.createTable(deckFolders);
+        await m.addColumn(decks, decks.folderId);
+      }
       if (CardDataVersions.needsCardReset(from)) await resetCardData(m);
     },
     beforeOpen: (details) async {

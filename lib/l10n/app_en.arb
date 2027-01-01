@@ -969,6 +969,44 @@
   },
   "deckLegal": "Legal",
   "deckDraft": "Draft",
+  "folderNew": "New folder",
+  "folderNameLabel": "Folder name",
+  "folderRename": "Rename folder",
+  "folderDelete": "Delete folder",
+  "folderDeleteBody": "{count, plural, =0{The folder is empty.} =1{The deck in it is kept and goes back to the deck list.} other{The {count} decks in it are kept and go back to the deck list.}}",
+  "@folderDeleteBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "folderDeckCount": "{count, plural, =0{No decks} =1{1 deck} other{{count} decks}}",
+  "@folderDeckCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "folderThumbnail": "Folder thumbnail",
+  "folderThumbnailSubtitle": "The card that stands for this folder in the deck list.",
+  "folderThumbnailEmptyMessage": "Put a deck with cards in this folder first.",
+  "folderEmptyTitle": "This folder is empty",
+  "folderEmptyMessage": "Bring in decks you already have, or start a new one here.",
+  "folderAddDecks": "Add decks",
+  "folderAddDecksCount": "{count, plural, =1{Add 1 deck} other{Add {count} decks}}",
+  "@folderAddDecksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "folderNothingToAdd": "There are no decks outside this folder.",
+  "folderMoveTo": "Move to folder",
+  "folderNone": "No folder",
+  "folderNotFound": "Folder not found",
   "thumbnailTitle": "Deck thumbnail",
   "thumbnailSubtitle": "The card that stands for this deck in the deck list.",
   "thumbnailEmptyTitle": "Nothing to pick yet",

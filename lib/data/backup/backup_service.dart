@@ -55,7 +55,7 @@ class RestoreResult {
   final int listsMerged;
 }
 
-/// Writes the user's own data — decks and staple lists — to a file, and reads
+/// Writes the user's own data — decks, their folders and staple lists — to a file, and reads
 /// it back.
 ///
 /// The cards are not in it: they are the published card list, downloaded
@@ -76,9 +76,11 @@ class BackupService {
 
   /// Bumped when the shape changes in a way an older app could misread. An
   /// app refuses backups newer than it knows rather than half-restoring them.
+  /// Folders did not bump it: an app without them restores the decks loose.
   static const version = 1;
 
   Future<Map<String, dynamic>> export() async {
+    final folders = await _db.select(_db.deckFolders).get();
     final decks = await _db.select(_db.decks).get();
     final revisions = await (_db.select(
       _db.deckRevisions,
@@ -100,9 +102,18 @@ class BackupService {
       'version': version,
       'app': AppInfo.version,
       'exportedAt': DateTime.now().toUtc().toIso8601String(),
+      'folders': [
+        for (final folder in folders)
+          {
+            'name': folder.name,
+            if (folder.thumbnailCardNumber != null)
+              'thumbnailCardNumber': folder.thumbnailCardNumber,
+          },
+      ],
       'decks': [
         for (final deck in decks)
           () {
+            final folder = folders.indexWhere((f) => f.id == deck.folderId);
             final own = revisionsOf[deck.id] ?? const <DeckRevisionRow>[];
             final active = own.indexWhere((r) => r.id == deck.activeRevisionId);
             return {
@@ -110,6 +121,7 @@ class BackupService {
               if (deck.description != null) 'description': deck.description,
               if (deck.thumbnailCardNumber != null)
                 'thumbnailCardNumber': deck.thumbnailCardNumber,
+              if (folder >= 0) 'folder': folder,
               'createdAt': _date(deck.createdAt),
               'updatedAt': _date(deck.updatedAt),
               if (active >= 0) 'activeRevision': active,
@@ -191,6 +203,7 @@ class BackupService {
     var listsMerged = 0;
 
     await _db.transaction(() async {
+      final folderIds = await _restoreFolders(_maps(backup['folders']));
       final existing = await _deckFingerprints();
       for (final deck in _maps(backup['decks'])) {
         final name = _string(deck['name']);
@@ -201,7 +214,13 @@ class BackupService {
           decksSkipped++;
           continue;
         }
-        await _insertDeck(name, deck, revisions);
+        final folder = deck['folder'];
+        await _insertDeck(
+          name,
+          deck,
+          revisions,
+          folderId: folder is int ? folderIds[folder] : null,
+        );
         decksAdded++;
       }
 
@@ -239,11 +258,40 @@ class BackupService {
     );
   }
 
+  /// Finds or creates each of the backup's folders, and returns their ids by
+  /// position in the file, which is how its decks refer to them. A folder
+  /// already here under the same name is used as it is.
+  Future<Map<int, int>> _restoreFolders(
+    List<Map<String, dynamic>> folders,
+  ) async {
+    final byName = {
+      for (final folder in await _db.select(_db.deckFolders).get())
+        folder.name: folder.id,
+    };
+    final ids = <int, int>{};
+    for (final (index, folder) in folders.indexed) {
+      final name = _string(folder['name']);
+      if (name == null) continue;
+      ids[index] = byName[name] ??= await _db
+          .into(_db.deckFolders)
+          .insert(
+            DeckFoldersCompanion.insert(
+              name: name,
+              thumbnailCardNumber: Value(
+                _string(folder['thumbnailCardNumber']),
+              ),
+            ),
+          );
+    }
+    return ids;
+  }
+
   Future<void> _insertDeck(
     String name,
     Map<String, dynamic> deck,
-    List<Map<String, dynamic>> revisions,
-  ) async {
+    List<Map<String, dynamic>> revisions, {
+    int? folderId,
+  }) async {
     final deckId = await _db
         .into(_db.decks)
         .insert(
@@ -251,6 +299,7 @@ class BackupService {
             name: name,
             description: Value(_string(deck['description'])),
             thumbnailCardNumber: Value(_string(deck['thumbnailCardNumber'])),
+            folderId: Value(folderId),
             createdAt: _parseDate(deck['createdAt']),
             updatedAt: _parseDate(deck['updatedAt']),
           ),

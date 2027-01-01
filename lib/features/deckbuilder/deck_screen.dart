@@ -13,13 +13,14 @@ import '../../l10n/l10n.dart';
 import '../../shared/widgets/common.dart';
 import '../library/library_providers.dart';
 import 'deck_providers.dart';
-import 'decks_screen.dart';
 import 'widgets/deck_cards_tab.dart';
 import 'widgets/deck_name_dialog.dart';
 import 'widgets/deck_revisions_tab.dart';
 import 'widgets/deck_stats_tab.dart';
 import 'widgets/staple_source_sheet.dart';
 import 'widgets/deck_thumbnail_sheet.dart';
+import 'widgets/deck_tile.dart';
+import 'widgets/move_to_folder_sheet.dart';
 
 /// The deck editor: the active revision's cards, the revision history, and the
 /// deck's statistics.
@@ -130,6 +131,10 @@ class _DeckViewState extends ConsumerState<_DeckView>
                 value: 'rename',
                 child: Text(context.l10n.deckMenuRename),
               ),
+              PopupMenuItem(
+                value: 'move',
+                child: Text(context.l10n.folderMoveTo),
+              ),
               if (revision != null) ...[
                 PopupMenuItem(
                   value: 'thumbnail',
@@ -209,6 +214,8 @@ class _DeckViewState extends ConsumerState<_DeckView>
           initialValue: deck.name,
         );
         if (name != null) await dao.updateDeck(deck.id, name: name);
+      case 'move':
+        await showMoveToFolderSheet(context, deck);
       case 'thumbnail':
         final revisionId = deck.activeRevision?.id;
         if (revisionId == null || !context.mounted) return;
@@ -259,8 +266,13 @@ class _DeckViewState extends ConsumerState<_DeckView>
         if (confirmed) {
           await dao.deleteDeck(deck.id);
           // The deck this screen was showing is gone, so there is nothing to
-          // pop back onto: go to the list instead.
-          if (context.mounted) context.go('/decks');
+          // pop back onto: go to the list it was in instead.
+          if (context.mounted) {
+            final folderId = deck.folderId;
+            context.go(
+              folderId == null ? '/decks' : '/decks/folders/$folderId',
+            );
+          }
         }
     }
   }

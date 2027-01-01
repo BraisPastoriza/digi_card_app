@@ -3519,6 +3519,274 @@ class CardReleaseLinksCompanion extends UpdateCompanion<CardReleaseLinkRow> {
   }
 }
 
+class $DeckFoldersTable extends DeckFolders
+    with TableInfo<$DeckFoldersTable, DeckFolderRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DeckFoldersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _thumbnailCardNumberMeta =
+      const VerificationMeta('thumbnailCardNumber');
+  @override
+  late final GeneratedColumn<String> thumbnailCardNumber =
+      GeneratedColumn<String>(
+        'thumbnail_card_number',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, thumbnailCardNumber];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'deck_folders';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DeckFolderRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('thumbnail_card_number')) {
+      context.handle(
+        _thumbnailCardNumberMeta,
+        thumbnailCardNumber.isAcceptableOrUnknown(
+          data['thumbnail_card_number']!,
+          _thumbnailCardNumberMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DeckFolderRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DeckFolderRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      thumbnailCardNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}thumbnail_card_number'],
+      ),
+    );
+  }
+
+  @override
+  $DeckFoldersTable createAlias(String alias) {
+    return $DeckFoldersTable(attachedDatabase, alias);
+  }
+}
+
+class DeckFolderRow extends DataClass implements Insertable<DeckFolderRow> {
+  final int id;
+  final String name;
+
+  /// Card number the user pinned as the folder's picture. Null lets the
+  /// folder borrow the picture of its most recently edited deck.
+  final String? thumbnailCardNumber;
+  const DeckFolderRow({
+    required this.id,
+    required this.name,
+    this.thumbnailCardNumber,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || thumbnailCardNumber != null) {
+      map['thumbnail_card_number'] = Variable<String>(thumbnailCardNumber);
+    }
+    return map;
+  }
+
+  DeckFoldersCompanion toCompanion(bool nullToAbsent) {
+    return DeckFoldersCompanion(
+      id: Value(id),
+      name: Value(name),
+      thumbnailCardNumber: thumbnailCardNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(thumbnailCardNumber),
+    );
+  }
+
+  factory DeckFolderRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DeckFolderRow(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      thumbnailCardNumber: serializer.fromJson<String?>(
+        json['thumbnailCardNumber'],
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'thumbnailCardNumber': serializer.toJson<String?>(thumbnailCardNumber),
+    };
+  }
+
+  DeckFolderRow copyWith({
+    int? id,
+    String? name,
+    Value<String?> thumbnailCardNumber = const Value.absent(),
+  }) => DeckFolderRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    thumbnailCardNumber: thumbnailCardNumber.present
+        ? thumbnailCardNumber.value
+        : this.thumbnailCardNumber,
+  );
+  DeckFolderRow copyWithCompanion(DeckFoldersCompanion data) {
+    return DeckFolderRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      thumbnailCardNumber: data.thumbnailCardNumber.present
+          ? data.thumbnailCardNumber.value
+          : this.thumbnailCardNumber,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeckFolderRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('thumbnailCardNumber: $thumbnailCardNumber')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, thumbnailCardNumber);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DeckFolderRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.thumbnailCardNumber == this.thumbnailCardNumber);
+}
+
+class DeckFoldersCompanion extends UpdateCompanion<DeckFolderRow> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String?> thumbnailCardNumber;
+  const DeckFoldersCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.thumbnailCardNumber = const Value.absent(),
+  });
+  DeckFoldersCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    this.thumbnailCardNumber = const Value.absent(),
+  }) : name = Value(name);
+  static Insertable<DeckFolderRow> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? thumbnailCardNumber,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (thumbnailCardNumber != null)
+        'thumbnail_card_number': thumbnailCardNumber,
+    });
+  }
+
+  DeckFoldersCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<String?>? thumbnailCardNumber,
+  }) {
+    return DeckFoldersCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      thumbnailCardNumber: thumbnailCardNumber ?? this.thumbnailCardNumber,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (thumbnailCardNumber.present) {
+      map['thumbnail_card_number'] = Variable<String>(
+        thumbnailCardNumber.value,
+      );
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeckFoldersCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('thumbnailCardNumber: $thumbnailCardNumber')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $DecksTable extends Decks with TableInfo<$DecksTable, DeckRow> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -3579,6 +3847,20 @@ class $DecksTable extends Decks with TableInfo<$DecksTable, DeckRow> {
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _folderIdMeta = const VerificationMeta(
+    'folderId',
+  );
+  @override
+  late final GeneratedColumn<int> folderId = GeneratedColumn<int>(
+    'folder_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES deck_folders (id) ON DELETE SET NULL',
+    ),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -3608,6 +3890,7 @@ class $DecksTable extends Decks with TableInfo<$DecksTable, DeckRow> {
     description,
     activeRevisionId,
     thumbnailCardNumber,
+    folderId,
     createdAt,
     updatedAt,
   ];
@@ -3661,6 +3944,12 @@ class $DecksTable extends Decks with TableInfo<$DecksTable, DeckRow> {
         ),
       );
     }
+    if (data.containsKey('folder_id')) {
+      context.handle(
+        _folderIdMeta,
+        folderId.isAcceptableOrUnknown(data['folder_id']!, _folderIdMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -3706,6 +3995,10 @@ class $DecksTable extends Decks with TableInfo<$DecksTable, DeckRow> {
         DriftSqlType.string,
         data['${effectivePrefix}thumbnail_card_number'],
       ),
+      folderId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}folder_id'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -3732,6 +4025,10 @@ class DeckRow extends DataClass implements Insertable<DeckRow> {
   /// Card number the user pinned as the deck's picture in the deck list.
   /// Null lets the deck stand for itself with its biggest Digimon.
   final String? thumbnailCardNumber;
+
+  /// The folder the deck is filed in, or null for one loose on the shelf.
+  /// Deleting a folder lets go of its decks rather than taking them with it.
+  final int? folderId;
   final DateTime createdAt;
   final DateTime updatedAt;
   const DeckRow({
@@ -3740,6 +4037,7 @@ class DeckRow extends DataClass implements Insertable<DeckRow> {
     this.description,
     this.activeRevisionId,
     this.thumbnailCardNumber,
+    this.folderId,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -3756,6 +4054,9 @@ class DeckRow extends DataClass implements Insertable<DeckRow> {
     }
     if (!nullToAbsent || thumbnailCardNumber != null) {
       map['thumbnail_card_number'] = Variable<String>(thumbnailCardNumber);
+    }
+    if (!nullToAbsent || folderId != null) {
+      map['folder_id'] = Variable<int>(folderId);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
@@ -3775,6 +4076,9 @@ class DeckRow extends DataClass implements Insertable<DeckRow> {
       thumbnailCardNumber: thumbnailCardNumber == null && nullToAbsent
           ? const Value.absent()
           : Value(thumbnailCardNumber),
+      folderId: folderId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(folderId),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -3793,6 +4097,7 @@ class DeckRow extends DataClass implements Insertable<DeckRow> {
       thumbnailCardNumber: serializer.fromJson<String?>(
         json['thumbnailCardNumber'],
       ),
+      folderId: serializer.fromJson<int?>(json['folderId']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -3806,6 +4111,7 @@ class DeckRow extends DataClass implements Insertable<DeckRow> {
       'description': serializer.toJson<String?>(description),
       'activeRevisionId': serializer.toJson<int?>(activeRevisionId),
       'thumbnailCardNumber': serializer.toJson<String?>(thumbnailCardNumber),
+      'folderId': serializer.toJson<int?>(folderId),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -3817,6 +4123,7 @@ class DeckRow extends DataClass implements Insertable<DeckRow> {
     Value<String?> description = const Value.absent(),
     Value<int?> activeRevisionId = const Value.absent(),
     Value<String?> thumbnailCardNumber = const Value.absent(),
+    Value<int?> folderId = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => DeckRow(
@@ -3829,6 +4136,7 @@ class DeckRow extends DataClass implements Insertable<DeckRow> {
     thumbnailCardNumber: thumbnailCardNumber.present
         ? thumbnailCardNumber.value
         : this.thumbnailCardNumber,
+    folderId: folderId.present ? folderId.value : this.folderId,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -3845,6 +4153,7 @@ class DeckRow extends DataClass implements Insertable<DeckRow> {
       thumbnailCardNumber: data.thumbnailCardNumber.present
           ? data.thumbnailCardNumber.value
           : this.thumbnailCardNumber,
+      folderId: data.folderId.present ? data.folderId.value : this.folderId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -3858,6 +4167,7 @@ class DeckRow extends DataClass implements Insertable<DeckRow> {
           ..write('description: $description, ')
           ..write('activeRevisionId: $activeRevisionId, ')
           ..write('thumbnailCardNumber: $thumbnailCardNumber, ')
+          ..write('folderId: $folderId, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -3871,6 +4181,7 @@ class DeckRow extends DataClass implements Insertable<DeckRow> {
     description,
     activeRevisionId,
     thumbnailCardNumber,
+    folderId,
     createdAt,
     updatedAt,
   );
@@ -3883,6 +4194,7 @@ class DeckRow extends DataClass implements Insertable<DeckRow> {
           other.description == this.description &&
           other.activeRevisionId == this.activeRevisionId &&
           other.thumbnailCardNumber == this.thumbnailCardNumber &&
+          other.folderId == this.folderId &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -3893,6 +4205,7 @@ class DecksCompanion extends UpdateCompanion<DeckRow> {
   final Value<String?> description;
   final Value<int?> activeRevisionId;
   final Value<String?> thumbnailCardNumber;
+  final Value<int?> folderId;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   const DecksCompanion({
@@ -3901,6 +4214,7 @@ class DecksCompanion extends UpdateCompanion<DeckRow> {
     this.description = const Value.absent(),
     this.activeRevisionId = const Value.absent(),
     this.thumbnailCardNumber = const Value.absent(),
+    this.folderId = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
@@ -3910,6 +4224,7 @@ class DecksCompanion extends UpdateCompanion<DeckRow> {
     this.description = const Value.absent(),
     this.activeRevisionId = const Value.absent(),
     this.thumbnailCardNumber = const Value.absent(),
+    this.folderId = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
   }) : name = Value(name),
@@ -3921,6 +4236,7 @@ class DecksCompanion extends UpdateCompanion<DeckRow> {
     Expression<String>? description,
     Expression<int>? activeRevisionId,
     Expression<String>? thumbnailCardNumber,
+    Expression<int>? folderId,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
   }) {
@@ -3931,6 +4247,7 @@ class DecksCompanion extends UpdateCompanion<DeckRow> {
       if (activeRevisionId != null) 'active_revision_id': activeRevisionId,
       if (thumbnailCardNumber != null)
         'thumbnail_card_number': thumbnailCardNumber,
+      if (folderId != null) 'folder_id': folderId,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
@@ -3942,6 +4259,7 @@ class DecksCompanion extends UpdateCompanion<DeckRow> {
     Value<String?>? description,
     Value<int?>? activeRevisionId,
     Value<String?>? thumbnailCardNumber,
+    Value<int?>? folderId,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
   }) {
@@ -3951,6 +4269,7 @@ class DecksCompanion extends UpdateCompanion<DeckRow> {
       description: description ?? this.description,
       activeRevisionId: activeRevisionId ?? this.activeRevisionId,
       thumbnailCardNumber: thumbnailCardNumber ?? this.thumbnailCardNumber,
+      folderId: folderId ?? this.folderId,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -3976,6 +4295,9 @@ class DecksCompanion extends UpdateCompanion<DeckRow> {
         thumbnailCardNumber.value,
       );
     }
+    if (folderId.present) {
+      map['folder_id'] = Variable<int>(folderId.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -3993,6 +4315,7 @@ class DecksCompanion extends UpdateCompanion<DeckRow> {
           ..write('description: $description, ')
           ..write('activeRevisionId: $activeRevisionId, ')
           ..write('thumbnailCardNumber: $thumbnailCardNumber, ')
+          ..write('folderId: $folderId, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -6322,6 +6645,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CardReleaseLinksTable cardReleaseLinks = $CardReleaseLinksTable(
     this,
   );
+  late final $DeckFoldersTable deckFolders = $DeckFoldersTable(this);
   late final $DecksTable decks = $DecksTable(this);
   late final $DeckRevisionsTable deckRevisions = $DeckRevisionsTable(this);
   late final $DeckEntriesTable deckEntries = $DeckEntriesTable(this);
@@ -6344,6 +6668,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     cardTraits,
     cardKeywords,
     cardReleaseLinks,
+    deckFolders,
     decks,
     deckRevisions,
     deckEntries,
@@ -6374,6 +6699,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('card_release_links', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'deck_folders',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('decks', kind: UpdateKind.update)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
@@ -8727,6 +9059,262 @@ typedef $$CardReleaseLinksTableProcessedTableManager =
       CardReleaseLinkRow,
       PrefetchHooks Function({bool cardId})
     >;
+typedef $$DeckFoldersTableCreateCompanionBuilder =
+    DeckFoldersCompanion Function({
+      Value<int> id,
+      required String name,
+      Value<String?> thumbnailCardNumber,
+    });
+typedef $$DeckFoldersTableUpdateCompanionBuilder =
+    DeckFoldersCompanion Function({
+      Value<int> id,
+      Value<String> name,
+      Value<String?> thumbnailCardNumber,
+    });
+
+final class $$DeckFoldersTableReferences
+    extends BaseReferences<_$AppDatabase, $DeckFoldersTable, DeckFolderRow> {
+  $$DeckFoldersTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$DecksTable, List<DeckRow>> _decksRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.decks,
+    aliasName: $_aliasNameGenerator(db.deckFolders.id, db.decks.folderId),
+  );
+
+  $$DecksTableProcessedTableManager get decksRefs {
+    final manager = $$DecksTableTableManager(
+      $_db,
+      $_db.decks,
+    ).filter((f) => f.folderId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_decksRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$DeckFoldersTableFilterComposer
+    extends Composer<_$AppDatabase, $DeckFoldersTable> {
+  $$DeckFoldersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get thumbnailCardNumber => $composableBuilder(
+    column: $table.thumbnailCardNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> decksRefs(
+    Expression<bool> Function($$DecksTableFilterComposer f) f,
+  ) {
+    final $$DecksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.decks,
+      getReferencedColumn: (t) => t.folderId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DecksTableFilterComposer(
+            $db: $db,
+            $table: $db.decks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$DeckFoldersTableOrderingComposer
+    extends Composer<_$AppDatabase, $DeckFoldersTable> {
+  $$DeckFoldersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get thumbnailCardNumber => $composableBuilder(
+    column: $table.thumbnailCardNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DeckFoldersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DeckFoldersTable> {
+  $$DeckFoldersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get thumbnailCardNumber => $composableBuilder(
+    column: $table.thumbnailCardNumber,
+    builder: (column) => column,
+  );
+
+  Expression<T> decksRefs<T extends Object>(
+    Expression<T> Function($$DecksTableAnnotationComposer a) f,
+  ) {
+    final $$DecksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.decks,
+      getReferencedColumn: (t) => t.folderId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DecksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.decks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$DeckFoldersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DeckFoldersTable,
+          DeckFolderRow,
+          $$DeckFoldersTableFilterComposer,
+          $$DeckFoldersTableOrderingComposer,
+          $$DeckFoldersTableAnnotationComposer,
+          $$DeckFoldersTableCreateCompanionBuilder,
+          $$DeckFoldersTableUpdateCompanionBuilder,
+          (DeckFolderRow, $$DeckFoldersTableReferences),
+          DeckFolderRow,
+          PrefetchHooks Function({bool decksRefs})
+        > {
+  $$DeckFoldersTableTableManager(_$AppDatabase db, $DeckFoldersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DeckFoldersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DeckFoldersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DeckFoldersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> thumbnailCardNumber = const Value.absent(),
+              }) => DeckFoldersCompanion(
+                id: id,
+                name: name,
+                thumbnailCardNumber: thumbnailCardNumber,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                Value<String?> thumbnailCardNumber = const Value.absent(),
+              }) => DeckFoldersCompanion.insert(
+                id: id,
+                name: name,
+                thumbnailCardNumber: thumbnailCardNumber,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$DeckFoldersTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({decksRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (decksRefs) db.decks],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (decksRefs)
+                    await $_getPrefetchedData<
+                      DeckFolderRow,
+                      $DeckFoldersTable,
+                      DeckRow
+                    >(
+                      currentTable: table,
+                      referencedTable: $$DeckFoldersTableReferences
+                          ._decksRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$DeckFoldersTableReferences(db, table, p0).decksRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where((e) => e.folderId == item.id),
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$DeckFoldersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DeckFoldersTable,
+      DeckFolderRow,
+      $$DeckFoldersTableFilterComposer,
+      $$DeckFoldersTableOrderingComposer,
+      $$DeckFoldersTableAnnotationComposer,
+      $$DeckFoldersTableCreateCompanionBuilder,
+      $$DeckFoldersTableUpdateCompanionBuilder,
+      (DeckFolderRow, $$DeckFoldersTableReferences),
+      DeckFolderRow,
+      PrefetchHooks Function({bool decksRefs})
+    >;
 typedef $$DecksTableCreateCompanionBuilder =
     DecksCompanion Function({
       Value<int> id,
@@ -8734,6 +9322,7 @@ typedef $$DecksTableCreateCompanionBuilder =
       Value<String?> description,
       Value<int?> activeRevisionId,
       Value<String?> thumbnailCardNumber,
+      Value<int?> folderId,
       required DateTime createdAt,
       required DateTime updatedAt,
     });
@@ -8744,6 +9333,7 @@ typedef $$DecksTableUpdateCompanionBuilder =
       Value<String?> description,
       Value<int?> activeRevisionId,
       Value<String?> thumbnailCardNumber,
+      Value<int?> folderId,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
     });
@@ -8751,6 +9341,23 @@ typedef $$DecksTableUpdateCompanionBuilder =
 final class $$DecksTableReferences
     extends BaseReferences<_$AppDatabase, $DecksTable, DeckRow> {
   $$DecksTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $DeckFoldersTable _folderIdTable(_$AppDatabase db) => db.deckFolders
+      .createAlias($_aliasNameGenerator(db.decks.folderId, db.deckFolders.id));
+
+  $$DeckFoldersTableProcessedTableManager? get folderId {
+    final $_column = $_itemColumn<int>('folder_id');
+    if ($_column == null) return null;
+    final manager = $$DeckFoldersTableTableManager(
+      $_db,
+      $_db.deckFolders,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_folderIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
 
   static MultiTypedResultKey<$DeckRevisionsTable, List<DeckRevisionRow>>
   _deckRevisionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
@@ -8813,6 +9420,29 @@ class $$DecksTableFilterComposer extends Composer<_$AppDatabase, $DecksTable> {
     column: $table.updatedAt,
     builder: (column) => ColumnFilters(column),
   );
+
+  $$DeckFoldersTableFilterComposer get folderId {
+    final $$DeckFoldersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.folderId,
+      referencedTable: $db.deckFolders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DeckFoldersTableFilterComposer(
+            $db: $db,
+            $table: $db.deckFolders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<bool> deckRevisionsRefs(
     Expression<bool> Function($$DeckRevisionsTableFilterComposer f) f,
@@ -8883,6 +9513,29 @@ class $$DecksTableOrderingComposer
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  $$DeckFoldersTableOrderingComposer get folderId {
+    final $$DeckFoldersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.folderId,
+      referencedTable: $db.deckFolders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DeckFoldersTableOrderingComposer(
+            $db: $db,
+            $table: $db.deckFolders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$DecksTableAnnotationComposer
@@ -8920,6 +9573,29 @@ class $$DecksTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$DeckFoldersTableAnnotationComposer get folderId {
+    final $$DeckFoldersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.folderId,
+      referencedTable: $db.deckFolders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DeckFoldersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.deckFolders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<T> deckRevisionsRefs<T extends Object>(
     Expression<T> Function($$DeckRevisionsTableAnnotationComposer a) f,
@@ -8960,7 +9636,7 @@ class $$DecksTableTableManager
           $$DecksTableUpdateCompanionBuilder,
           (DeckRow, $$DecksTableReferences),
           DeckRow,
-          PrefetchHooks Function({bool deckRevisionsRefs})
+          PrefetchHooks Function({bool folderId, bool deckRevisionsRefs})
         > {
   $$DecksTableTableManager(_$AppDatabase db, $DecksTable table)
     : super(
@@ -8980,6 +9656,7 @@ class $$DecksTableTableManager
                 Value<String?> description = const Value.absent(),
                 Value<int?> activeRevisionId = const Value.absent(),
                 Value<String?> thumbnailCardNumber = const Value.absent(),
+                Value<int?> folderId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => DecksCompanion(
@@ -8988,6 +9665,7 @@ class $$DecksTableTableManager
                 description: description,
                 activeRevisionId: activeRevisionId,
                 thumbnailCardNumber: thumbnailCardNumber,
+                folderId: folderId,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
               ),
@@ -8998,6 +9676,7 @@ class $$DecksTableTableManager
                 Value<String?> description = const Value.absent(),
                 Value<int?> activeRevisionId = const Value.absent(),
                 Value<String?> thumbnailCardNumber = const Value.absent(),
+                Value<int?> folderId = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
               }) => DecksCompanion.insert(
@@ -9006,6 +9685,7 @@ class $$DecksTableTableManager
                 description: description,
                 activeRevisionId: activeRevisionId,
                 thumbnailCardNumber: thumbnailCardNumber,
+                folderId: folderId,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
               ),
@@ -9015,37 +9695,72 @@ class $$DecksTableTableManager
                     (e.readTable(table), $$DecksTableReferences(db, table, e)),
               )
               .toList(),
-          prefetchHooksCallback: ({deckRevisionsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (deckRevisionsRefs) db.deckRevisions,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (deckRevisionsRefs)
-                    await $_getPrefetchedData<
-                      DeckRow,
-                      $DecksTable,
-                      DeckRevisionRow
-                    >(
-                      currentTable: table,
-                      referencedTable: $$DecksTableReferences
-                          ._deckRevisionsRefsTable(db),
-                      managerFromTypedResult: (p0) => $$DecksTableReferences(
-                        db,
-                        table,
-                        p0,
-                      ).deckRevisionsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.deckId == item.id),
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({folderId = false, deckRevisionsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (deckRevisionsRefs) db.deckRevisions,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (folderId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.folderId,
+                                    referencedTable: $$DecksTableReferences
+                                        ._folderIdTable(db),
+                                    referencedColumn: $$DecksTableReferences
+                                        ._folderIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (deckRevisionsRefs)
+                        await $_getPrefetchedData<
+                          DeckRow,
+                          $DecksTable,
+                          DeckRevisionRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DecksTableReferences
+                              ._deckRevisionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DecksTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).deckRevisionsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.deckId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -9062,7 +9777,7 @@ typedef $$DecksTableProcessedTableManager =
       $$DecksTableUpdateCompanionBuilder,
       (DeckRow, $$DecksTableReferences),
       DeckRow,
-      PrefetchHooks Function({bool deckRevisionsRefs})
+      PrefetchHooks Function({bool folderId, bool deckRevisionsRefs})
     >;
 typedef $$DeckRevisionsTableCreateCompanionBuilder =
     DeckRevisionsCompanion Function({
@@ -10884,6 +11599,8 @@ class $AppDatabaseManager {
       $$CardKeywordsTableTableManager(_db, _db.cardKeywords);
   $$CardReleaseLinksTableTableManager get cardReleaseLinks =>
       $$CardReleaseLinksTableTableManager(_db, _db.cardReleaseLinks);
+  $$DeckFoldersTableTableManager get deckFolders =>
+      $$DeckFoldersTableTableManager(_db, _db.deckFolders);
   $$DecksTableTableManager get decks =>
       $$DecksTableTableManager(_db, _db.decks);
   $$DeckRevisionsTableTableManager get deckRevisions =>

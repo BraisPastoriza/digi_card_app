@@ -1856,6 +1856,108 @@ abstract class AppLocalizations {
   /// **'Draft'**
   String get deckDraft;
 
+  /// No description provided for @folderNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New folder'**
+  String get folderNew;
+
+  /// No description provided for @folderNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder name'**
+  String get folderNameLabel;
+
+  /// No description provided for @folderRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename folder'**
+  String get folderRename;
+
+  /// No description provided for @folderDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete folder'**
+  String get folderDelete;
+
+  /// No description provided for @folderDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{The folder is empty.} =1{The deck in it is kept and goes back to the deck list.} other{The {count} decks in it are kept and go back to the deck list.}}'**
+  String folderDeleteBody(int count);
+
+  /// No description provided for @folderDeckCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No decks} =1{1 deck} other{{count} decks}}'**
+  String folderDeckCount(int count);
+
+  /// No description provided for @folderThumbnail.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder thumbnail'**
+  String get folderThumbnail;
+
+  /// No description provided for @folderThumbnailSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The card that stands for this folder in the deck list.'**
+  String get folderThumbnailSubtitle;
+
+  /// No description provided for @folderThumbnailEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Put a deck with cards in this folder first.'**
+  String get folderThumbnailEmptyMessage;
+
+  /// No description provided for @folderEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder is empty'**
+  String get folderEmptyTitle;
+
+  /// No description provided for @folderEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring in decks you already have, or start a new one here.'**
+  String get folderEmptyMessage;
+
+  /// No description provided for @folderAddDecks.
+  ///
+  /// In en, this message translates to:
+  /// **'Add decks'**
+  String get folderAddDecks;
+
+  /// No description provided for @folderAddDecksCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add 1 deck} other{Add {count} decks}}'**
+  String folderAddDecksCount(int count);
+
+  /// No description provided for @folderNothingToAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no decks outside this folder.'**
+  String get folderNothingToAdd;
+
+  /// No description provided for @folderMoveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to folder'**
+  String get folderMoveTo;
+
+  /// No description provided for @folderNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No folder'**
+  String get folderNone;
+
+  /// No description provided for @folderNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder not found'**
+  String get folderNotFound;
+
   /// No description provided for @thumbnailTitle.
   ///
   /// In en, this message translates to:
